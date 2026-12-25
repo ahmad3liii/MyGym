@@ -97,8 +97,26 @@
 
 - Feature repositories and UI integration remain out of scope.
 - No upgrade path beyond schema v4 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
-- Phase 2C-2B and later features remain unimplemented.
+- Later features remain unimplemented.
+
+## Phase 2C-2B — Personal records: Complete
+
+- Added only the approved `personal_records` table, its history index, and the partial source-backed uniqueness index.
+- Added `ProgressDao` for CRUD, canonical-profile/source ownership validation, soft deletion/restoration, and preservation of stored PR values when source sets are tombstoned.
+- Added the six approved record types. Epley estimated 1RM uses completed `weight_reps` set data and is stored as `estimated_1rm`, distinct from measured max weight. No additional formulas or schema columns were added.
+- Migrated schema v4 to v5 after exercises, workout sessions, and session sets. v4 migration verifies existing profile, exercise, session, and session-set data plus foreign-key integrity.
+- Focused PR and database/migration tests: passed (31 tests).
+- `dart run build_runner build`, `dart format`, and `flutter analyze`: passed; analyzer reported no issues.
+- Full `flutter test`: passed (47 tests).
+- `flutter build apk --debug`: passed.
+- No dependencies were added. iOS compilation was not run because this work environment is Windows-based.
+
+### Known limitations
+
+- Feature repositories and analytics dashboard/UI integration remain out of scope.
+- No upgrade path beyond schema v5 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
+- Cardio, timers, nutrition, media, and backup/restore remain unimplemented.
 
 ## Next step
 
-Wait for owner review before starting Phase 2C-2B.
+Wait for owner review before starting the next phase.

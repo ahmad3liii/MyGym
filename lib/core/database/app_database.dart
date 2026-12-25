@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/exercise_library/data/database/exercise_library_dao.dart';
 import '../../features/profile/data/database/profile_dao.dart';
+import '../../features/progress_analytics/data/database/progress_dao.dart';
 import '../../features/training_programs/data/database/program_dao.dart';
 import '../../features/workout_sessions/data/database/workout_dao.dart';
 import 'uuid.dart';
@@ -36,8 +37,9 @@ part 'app_database.g.dart';
     SessionSets,
     SessionDropStages,
     RestPeriods,
+    PersonalRecords,
   ],
-  daos: [ProfileDao, ExerciseLibraryDao, ProgramDao, WorkoutDao],
+  daos: [ProfileDao, ExerciseLibraryDao, ProgramDao, WorkoutDao, ProgressDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : this.withExecutor(driftDatabase(name: 'liftriq'));
@@ -47,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || to > 4 || from >= to) {
+      if (from < 1 || to > 5 || from >= to) {
         throw StateError(
           'No migration path is defined from schema $from to schema $to.',
         );
@@ -77,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(dropStages);
         await _createTemplateIndexes();
       }
-      if (to >= 4) {
+      if (from < 4 && to >= 4) {
         await migrator.createTable(workoutSessions);
         await migrator.createTable(sessionExerciseGroups);
         await migrator.createTable(sessionExercises);
@@ -85,6 +87,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(sessionDropStages);
         await migrator.createTable(restPeriods);
         await _createSessionIndexes();
+      }
+      if (to >= 5) {
+        await migrator.createTable(personalRecords);
+        await _createPersonalRecordIndexes();
       }
     },
     beforeOpen: (details) async {
@@ -141,6 +147,7 @@ class AppDatabase extends _$AppDatabase {
     await _createProgramIndexes();
     await _createTemplateIndexes();
     await _createSessionIndexes();
+    await _createPersonalRecordIndexes();
   }
 
   Future<void> _createProgramIndexes() async {
@@ -224,6 +231,18 @@ class AppDatabase extends _$AppDatabase {
       CREATE UNIQUE INDEX uq_session_drop_stage_number_active
       ON session_drop_stages(session_set_id, stage_number)
       WHERE deleted_at IS NULL
+    ''');
+  }
+
+  Future<void> _createPersonalRecordIndexes() async {
+    await customStatement('''
+      CREATE INDEX idx_personal_records_history
+      ON personal_records(profile_id, exercise_id, record_type, achieved_at)
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_personal_record_source
+      ON personal_records(session_set_id, record_type)
+      WHERE session_set_id IS NOT NULL AND deleted_at IS NULL
     ''');
   }
 }
@@ -772,4 +791,40 @@ class RestPeriods extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+class PersonalRecords extends Table {
+  @override
+  String get tableName => 'personal_records';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get exerciseId =>
+      text().references(Exercises, #id, onDelete: KeyAction.restrict)();
+  TextColumn get recordType => text()();
+  RealColumn get value => real()();
+  TextColumn get unit => text()();
+  IntColumn get achievedAt => integer()();
+  TextColumn get sessionId => text().nullable().references(
+    WorkoutSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get sessionSetId => text().nullable().references(
+    SessionSets,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK (session_set_id IS NULL OR session_id IS NOT NULL)',
+  ];
 }
