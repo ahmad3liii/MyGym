@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../features/exercise_library/data/database/exercise_library_dao.dart';
 import '../../features/profile/data/database/profile_dao.dart';
 import '../../features/training_programs/data/database/program_dao.dart';
+import '../../features/workout_sessions/data/database/workout_dao.dart';
 import 'uuid.dart';
 
 part 'app_database.g.dart';
@@ -29,8 +30,14 @@ part 'app_database.g.dart';
     TemplateExercises,
     TemplateSets,
     DropStages,
+    WorkoutSessions,
+    SessionExerciseGroups,
+    SessionExercises,
+    SessionSets,
+    SessionDropStages,
+    RestPeriods,
   ],
-  daos: [ProfileDao, ExerciseLibraryDao, ProgramDao],
+  daos: [ProfileDao, ExerciseLibraryDao, ProgramDao, WorkoutDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : this.withExecutor(driftDatabase(name: 'liftriq'));
@@ -40,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || to > 3 || from >= to) {
+      if (from < 1 || to > 4 || from >= to) {
         throw StateError(
           'No migration path is defined from schema $from to schema $to.',
         );
@@ -63,12 +70,21 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(trainingSchedules);
         await _createProgramIndexes();
       }
-      if (to >= 3) {
+      if (from < 3 && to >= 3) {
         await migrator.createTable(templateGroups);
         await migrator.createTable(templateExercises);
         await migrator.createTable(templateSets);
         await migrator.createTable(dropStages);
         await _createTemplateIndexes();
+      }
+      if (to >= 4) {
+        await migrator.createTable(workoutSessions);
+        await migrator.createTable(sessionExerciseGroups);
+        await migrator.createTable(sessionExercises);
+        await migrator.createTable(sessionSets);
+        await migrator.createTable(sessionDropStages);
+        await migrator.createTable(restPeriods);
+        await _createSessionIndexes();
       }
     },
     beforeOpen: (details) async {
@@ -124,6 +140,7 @@ class AppDatabase extends _$AppDatabase {
     ''');
     await _createProgramIndexes();
     await _createTemplateIndexes();
+    await _createSessionIndexes();
   }
 
   Future<void> _createProgramIndexes() async {
@@ -171,6 +188,41 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('''
       CREATE UNIQUE INDEX uq_drop_stage_number_active
       ON drop_stages(template_set_id, stage_number)
+      WHERE deleted_at IS NULL
+    ''');
+  }
+
+  Future<void> _createSessionIndexes() async {
+    await customStatement('''
+      CREATE INDEX idx_workout_sessions_profile_started
+      ON workout_sessions(profile_id, started_at)
+    ''');
+    await customStatement('''
+      CREATE INDEX idx_workout_sessions_status_updated
+      ON workout_sessions(status, updated_at)
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_session_exercise_group_order_active
+      ON session_exercise_groups(session_id, sort_order)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_session_exercise_order_active
+      ON session_exercises(session_id, sort_order)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_session_set_number_active
+      ON session_sets(session_exercise_id, set_number)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE INDEX idx_session_sets_completed_deleted
+      ON session_sets(completed_at, deleted_at)
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_session_drop_stage_number_active
+      ON session_drop_stages(session_set_id, stage_number)
       WHERE deleted_at IS NULL
     ''');
   }
@@ -546,6 +598,174 @@ class DropStages extends Table {
   IntColumn get targetDurationMs => integer().nullable()();
   RealColumn get targetDistanceM => real().nullable()();
   IntColumn get restMs => integer().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class WorkoutSessions extends Table {
+  @override
+  String get tableName => 'workout_sessions';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get templateId => text().nullable().references(
+    WorkoutTemplates,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get scheduleId => text().nullable().references(
+    TrainingSchedules,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get programDayId => text().nullable().references(
+    ProgramDays,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get name => text().nullable()();
+  TextColumn get status => text().check(
+    const CustomExpression<bool>(
+      "status IN ('active', 'paused', 'completed', 'abandoned')",
+    ),
+  )();
+  IntColumn get startedAt => integer()();
+  IntColumn get finishedAt => integer().nullable()();
+  IntColumn get pausedDurationMs => integer().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SessionExerciseGroups extends Table {
+  @override
+  String get tableName => 'session_exercise_groups';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get sessionId =>
+      text().references(WorkoutSessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get groupType => text().check(
+    const CustomExpression<bool>(
+      "group_type IN ('single', 'superset', 'triset', 'giant_set')",
+    ),
+  )();
+  IntColumn get sortOrder => integer()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SessionExercises extends Table {
+  @override
+  String get tableName => 'session_exercises';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get sessionId =>
+      text().references(WorkoutSessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get groupId => text().nullable().references(
+    SessionExerciseGroups,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  TextColumn get exerciseId =>
+      text().references(Exercises, #id, onDelete: KeyAction.restrict)();
+  IntColumn get sortOrder => integer()();
+  IntColumn get restMs => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SessionSets extends Table {
+  @override
+  String get tableName => 'session_sets';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get sessionExerciseId =>
+      text().references(SessionExercises, #id, onDelete: KeyAction.cascade)();
+  IntColumn get setNumber => integer()();
+  TextColumn get setType => text()();
+  BoolColumn get completed => boolean()();
+  BoolColumn get reachedMuscularFailure =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get reps => integer().nullable()();
+  RealColumn get weightKg => real().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  RealColumn get distanceM => real().nullable()();
+  RealColumn get rpe => real().nullable().check(
+    const CustomExpression<bool>('rpe IS NULL OR rpe BETWEEN 1 AND 10'),
+  )();
+  IntColumn get rir => integer().nullable().check(
+    const CustomExpression<bool>('rir IS NULL OR rir BETWEEN 0 AND 10'),
+  )();
+  IntColumn get completedAt => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SessionDropStages extends Table {
+  @override
+  String get tableName => 'session_drop_stages';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get sessionSetId =>
+      text().references(SessionSets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get stageNumber => integer()();
+  BoolColumn get completed => boolean()();
+  BoolColumn get reachedMuscularFailure =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get reps => integer().nullable()();
+  RealColumn get weightKg => real().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  RealColumn get distanceM => real().nullable()();
+  RealColumn get rpe => real().nullable().check(
+    const CustomExpression<bool>('rpe IS NULL OR rpe BETWEEN 1 AND 10'),
+  )();
+  IntColumn get rir => integer().nullable().check(
+    const CustomExpression<bool>('rir IS NULL OR rir BETWEEN 0 AND 10'),
+  )();
+  IntColumn get completedAt => integer().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class RestPeriods extends Table {
+  @override
+  String get tableName => 'rest_periods';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get sessionExerciseId =>
+      text().references(SessionExercises, #id, onDelete: KeyAction.cascade)();
+  IntColumn get startedAt => integer()();
+  IntColumn get endedAt => integer().nullable()();
+  IntColumn get plannedMs => integer().nullable()();
+  IntColumn get elapsedMs => integer().withDefault(const Constant(0))();
+  TextColumn get source => text()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();

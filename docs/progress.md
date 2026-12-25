@@ -78,6 +78,27 @@
 - Workout sessions, cardio, timers, nutrition, media storage, and backup/restore remain unimplemented.
 - Android debug compilation was verified. iOS compilation was not run because this work environment is Windows-based.
 
+## Phase 2C-2A — Workout execution: Complete
+
+- Added exactly the approved six workout-session tables and their declared foreign keys, checks, deletion policies, and active-row/history indexes.
+- Added `WorkoutDao` for profile/schedule/day/template validation, resolved template provenance, transactional template snapshots, ad-hoc sessions, lifecycle timestamps, exercise/group/set/drop-stage CRUD, ordered rest periods, and tombstone restoration.
+- Template targets are copied into the approved session-set value fields; no target or actual columns were added.
+- Migrated schema v3 to v4 in foreign-key dependency order. v1, v2, and v3 migration tests preserve existing profile/exercise/program data and verify foreign-key integrity.
+- Added focused coverage for template/ad-hoc creation, snapshot independence, lifecycle timing, CRUD, all group cardinalities, session ownership, drop-stage rules/order, rest sequencing, soft deletion/restoration, migration, and rollback.
+- `dart run build_runner build`: passed.
+- `dart format`: passed for changed Dart files.
+- `flutter analyze`: passed with no issues.
+- Focused workout and database/migration tests: passed (33 tests).
+- Full `flutter test`: passed (38 tests).
+- `flutter build apk --debug`: passed.
+- No dependencies were added. iOS compilation was not run because this work environment is Windows-based.
+
+### Known limitations
+
+- Feature repositories and UI integration remain out of scope.
+- No upgrade path beyond schema v4 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
+- Phase 2C-2B and later features remain unimplemented.
+
 ## Next step
 
-Wait for owner review before starting Phase 2C-2.
+Wait for owner review before starting Phase 2C-2B.

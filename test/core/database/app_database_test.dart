@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liftriq/core/database/app_database.dart';
@@ -17,7 +17,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('initializes schema version 3 and reopens persistent data', () async {
+  test('initializes schema version 4 and reopens persistent data', () async {
     final directory = await Directory.systemTemp.createTemp('liftriq-db-');
     final file = File(
       '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
@@ -27,7 +27,7 @@ void main() {
     expect(
       (await persistentDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      3,
+      4,
     );
     await persistentDatabase
         .into(persistentDatabase.appProfiles)
@@ -1826,6 +1826,12 @@ void main() {
       );
 
       for (final table in [
+        'rest_periods',
+        'session_drop_stages',
+        'session_sets',
+        'session_exercises',
+        'session_exercise_groups',
+        'workout_sessions',
         'drop_stages',
         'template_sets',
         'template_exercises',
@@ -1841,7 +1847,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        3,
+        4,
       );
       expect(
         (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -1864,6 +1870,78 @@ void main() {
         await upgradedDatabase.programDao.getTrainingSchedule(scheduleId),
         isNotNull,
       );
+      expect(
+        await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
+        isEmpty,
+      );
+      await upgradedDatabase.close();
+      await directory.delete(recursive: true);
+    },
+  );
+
+  test(
+    'schema v3 migration preserves data and creates session tables',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('liftriq-v3-');
+      final file = File(
+        '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
+      );
+      final v3Database = AppDatabase.withExecutor(NativeDatabase(file));
+      await v3Database.initialize();
+      await v3Database.profileDao.insertProfile(_profile());
+      final profileId = (await v3Database.profileDao.getCanonicalProfile())!.id;
+      final exerciseId = newUuidV4();
+      await _insertExercise(v3Database, exerciseId);
+      final programId = newUuidV4();
+      await _insertProgram(v3Database, programId, profileId);
+      for (final table in [
+        'rest_periods',
+        'session_drop_stages',
+        'session_sets',
+        'session_exercises',
+        'session_exercise_groups',
+        'workout_sessions',
+      ]) {
+        await v3Database.customStatement('DROP TABLE $table');
+      }
+      await v3Database.customStatement('PRAGMA user_version = 3');
+      await v3Database.close();
+
+      final upgradedDatabase = AppDatabase.withExecutor(NativeDatabase(file));
+      await upgradedDatabase.initialize();
+      expect(
+        (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
+            .read<int>('user_version'),
+        4,
+      );
+      expect(
+        (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
+        profileId,
+      );
+      expect(
+        await upgradedDatabase.exerciseLibraryDao.getExercise(exerciseId),
+        isNotNull,
+      );
+      expect(
+        await upgradedDatabase.programDao.getProgram(programId),
+        isNotNull,
+      );
+      for (final table in [
+        'workout_sessions',
+        'session_exercise_groups',
+        'session_exercises',
+        'session_sets',
+        'session_drop_stages',
+        'rest_periods',
+      ]) {
+        final result = await upgradedDatabase
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+              variables: [Variable.withString(table)],
+            )
+            .getSingleOrNull();
+        expect(result, isNotNull, reason: '$table should be created by v4.');
+      }
       expect(
         await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
         isEmpty,
@@ -1896,6 +1974,12 @@ void main() {
     );
 
     for (final table in [
+      'rest_periods',
+      'session_drop_stages',
+      'session_sets',
+      'session_exercises',
+      'session_exercise_groups',
+      'workout_sessions',
       'drop_stages',
       'template_sets',
       'template_exercises',
@@ -1917,7 +2001,7 @@ void main() {
     expect(
       (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      3,
+      4,
     );
     expect(
       (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
