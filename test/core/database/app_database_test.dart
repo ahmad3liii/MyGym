@@ -17,7 +17,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('initializes schema version 5 and reopens persistent data', () async {
+  test('initializes schema version 6 and reopens persistent data', () async {
     final directory = await Directory.systemTemp.createTemp('liftriq-db-');
     final file = File(
       '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
@@ -27,7 +27,7 @@ void main() {
     expect(
       (await persistentDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      5,
+      6,
     );
     await persistentDatabase
         .into(persistentDatabase.appProfiles)
@@ -1826,6 +1826,7 @@ void main() {
       );
 
       for (final table in [
+        'body_measurements',
         'personal_records',
         'rest_periods',
         'session_drop_stages',
@@ -1848,7 +1849,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        5,
+        6,
       );
       expect(
         (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -1881,7 +1882,70 @@ void main() {
   );
 
   test(
-    'schema v4 migration preserves data and creates personal records',
+    'schema v5 migration preserves PR data and creates measurements',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('liftriq-v5-');
+      final file = File(
+        '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
+      );
+      final v5Database = AppDatabase.withExecutor(NativeDatabase(file));
+      await v5Database.initialize();
+      await v5Database.profileDao.insertProfile(_profile());
+      final profileId = (await v5Database.profileDao.getCanonicalProfile())!.id;
+      final exerciseId = newUuidV4();
+      await _insertExercise(v5Database, exerciseId);
+      final recordId = newUuidV4();
+      await v5Database.progressDao.createPersonalRecord(
+        PersonalRecordsCompanion.insert(
+          id: Value(recordId),
+          profileId: profileId,
+          exerciseId: exerciseId,
+          recordType: 'max_weight',
+          value: 75,
+          unit: 'kg',
+          achievedAt: 20,
+          sessionId: const Value(null),
+          sessionSetId: const Value(null),
+          createdAt: 20,
+          updatedAt: 20,
+        ),
+      );
+      await v5Database.customStatement('DROP TABLE body_measurements');
+      await v5Database.customStatement('PRAGMA user_version = 5');
+      await v5Database.close();
+
+      final upgradedDatabase = AppDatabase.withExecutor(NativeDatabase(file));
+      await upgradedDatabase.initialize();
+      expect(
+        (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
+            .read<int>('user_version'),
+        6,
+      );
+      final preservedRecord = await upgradedDatabase.progressDao
+          .getPersonalRecord(recordId);
+      expect(preservedRecord, isNotNull);
+      expect(preservedRecord!.value, 75);
+      expect(preservedRecord.exerciseId, exerciseId);
+      expect(
+        await upgradedDatabase
+            .customSelect(
+              "SELECT name FROM sqlite_master "
+              "WHERE type = 'table' AND name = 'body_measurements'",
+            )
+            .getSingleOrNull(),
+        isNotNull,
+      );
+      expect(
+        await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
+        isEmpty,
+      );
+      await upgradedDatabase.close();
+      await directory.delete(recursive: true);
+    },
+  );
+
+  test(
+    'schema v4 migration preserves data while creating v5 and v6 tables',
     () async {
       final directory = await Directory.systemTemp.createTemp('liftriq-v4-');
       final file = File(
@@ -1932,6 +1996,7 @@ void main() {
         ),
       );
       await v4Database.customStatement('DROP TABLE personal_records');
+      await v4Database.customStatement('DROP TABLE body_measurements');
       await v4Database.customStatement('PRAGMA user_version = 4');
       await v4Database.close();
 
@@ -1940,7 +2005,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        5,
+        6,
       );
       expect(
         (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -1972,6 +2037,15 @@ void main() {
         isNotNull,
       );
       expect(
+        await upgradedDatabase
+            .customSelect(
+              "SELECT name FROM sqlite_master "
+              "WHERE type = 'table' AND name = 'body_measurements'",
+            )
+            .getSingleOrNull(),
+        isNotNull,
+      );
+      expect(
         await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
         isEmpty,
       );
@@ -1996,6 +2070,7 @@ void main() {
       final programId = newUuidV4();
       await _insertProgram(v3Database, programId, profileId);
       for (final table in [
+        'body_measurements',
         'personal_records',
         'rest_periods',
         'session_drop_stages',
@@ -2014,7 +2089,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        5,
+        6,
       );
       expect(
         (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -2036,6 +2111,7 @@ void main() {
         'session_drop_stages',
         'rest_periods',
         'personal_records',
+        'body_measurements',
       ]) {
         final result = await upgradedDatabase
             .customSelect(
@@ -2079,6 +2155,7 @@ void main() {
     for (final table in [
       'rest_periods',
       'personal_records',
+      'body_measurements',
       'session_drop_stages',
       'session_sets',
       'session_exercises',
@@ -2105,7 +2182,7 @@ void main() {
     expect(
       (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      5,
+      6,
     );
     expect(
       (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,

@@ -38,6 +38,7 @@ part 'app_database.g.dart';
     SessionDropStages,
     RestPeriods,
     PersonalRecords,
+    BodyMeasurements,
   ],
   daos: [ProfileDao, ExerciseLibraryDao, ProgramDao, WorkoutDao, ProgressDao],
 )
@@ -49,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -58,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || to > 5 || from >= to) {
+      if (from < 1 || to > 6 || from >= to) {
         throw StateError(
           'No migration path is defined from schema $from to schema $to.',
         );
@@ -88,9 +89,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(restPeriods);
         await _createSessionIndexes();
       }
-      if (to >= 5) {
+      if (from < 5 && to >= 5) {
         await migrator.createTable(personalRecords);
         await _createPersonalRecordIndexes();
+      }
+      if (to >= 6) {
+        await migrator.createTable(bodyMeasurements);
+        await _createBodyMeasurementIndexes();
       }
     },
     beforeOpen: (details) async {
@@ -148,6 +153,7 @@ class AppDatabase extends _$AppDatabase {
     await _createTemplateIndexes();
     await _createSessionIndexes();
     await _createPersonalRecordIndexes();
+    await _createBodyMeasurementIndexes();
   }
 
   Future<void> _createProgramIndexes() async {
@@ -243,6 +249,13 @@ class AppDatabase extends _$AppDatabase {
       CREATE UNIQUE INDEX uq_personal_record_source
       ON personal_records(session_set_id, record_type)
       WHERE session_set_id IS NOT NULL AND deleted_at IS NULL
+    ''');
+  }
+
+  Future<void> _createBodyMeasurementIndexes() async {
+    await customStatement('''
+      CREATE INDEX idx_body_measurements_profile_measured
+      ON body_measurements(profile_id, measured_at)
     ''');
   }
 }
@@ -827,4 +840,29 @@ class PersonalRecords extends Table {
   List<String> get customConstraints => const [
     'CHECK (session_set_id IS NULL OR session_id IS NOT NULL)',
   ];
+}
+
+class BodyMeasurements extends Table {
+  @override
+  String get tableName => 'body_measurements';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  IntColumn get measuredAt => integer()();
+  RealColumn get weightKg => real().nullable()();
+  RealColumn get bodyFatPercent => real().nullable()();
+  RealColumn get chestCm => real().nullable()();
+  RealColumn get waistCm => real().nullable()();
+  RealColumn get hipsCm => real().nullable()();
+  RealColumn get armCm => real().nullable()();
+  RealColumn get thighCm => real().nullable()();
+  RealColumn get calfCm => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }

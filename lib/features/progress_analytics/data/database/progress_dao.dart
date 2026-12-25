@@ -13,11 +13,126 @@ part 'progress_dao.g.dart';
     SessionExercises,
     SessionSets,
     PersonalRecords,
+    BodyMeasurements,
   ],
 )
 class ProgressDao extends DatabaseAccessor<AppDatabase>
     with _$ProgressDaoMixin {
   ProgressDao(super.db);
+
+  Future<int> createBodyMeasurement(BodyMeasurementsCompanion measurement) =>
+      transaction(() async {
+        _validateOptionalId(measurement.id);
+        await _requireProfile(measurement.profileId.value);
+        return into(bodyMeasurements).insert(measurement);
+      });
+
+  Future<BodyMeasurement?> getBodyMeasurement(String id) => (select(
+    bodyMeasurements,
+  )..where((row) => row.id.equals(id))).getSingleOrNull();
+
+  Future<List<BodyMeasurement>> getBodyMeasurementsForProfile(
+    String profileId,
+  ) =>
+      (select(bodyMeasurements)
+            ..where(
+              (row) => row.profileId.equals(profileId) & row.deletedAt.isNull(),
+            )
+            ..orderBy([
+              (row) => OrderingTerm.desc(row.measuredAt),
+              (row) => OrderingTerm.desc(row.createdAt),
+            ]))
+          .get();
+
+  Future<bool> updateBodyMeasurement(BodyMeasurement measurement) =>
+      transaction(() async {
+        requireCanonicalUuidV4(measurement.id, 'id');
+        final previous = await (select(
+          bodyMeasurements,
+        )..where((row) => row.id.equals(measurement.id))).getSingleOrNull();
+        if (previous == null) return false;
+        if (measurement.updatedAt < previous.updatedAt) {
+          throw ArgumentError.value(
+            measurement.updatedAt,
+            'updatedAt',
+            'Must not precede ${previous.updatedAt}.',
+          );
+        }
+        await _requireProfile(measurement.profileId);
+        final changed =
+            await (update(
+              bodyMeasurements,
+            )..where((row) => row.id.equals(measurement.id))).write(
+              BodyMeasurementsCompanion(
+                profileId: Value(measurement.profileId),
+                measuredAt: Value(measurement.measuredAt),
+                weightKg: Value(measurement.weightKg),
+                bodyFatPercent: Value(measurement.bodyFatPercent),
+                chestCm: Value(measurement.chestCm),
+                waistCm: Value(measurement.waistCm),
+                hipsCm: Value(measurement.hipsCm),
+                armCm: Value(measurement.armCm),
+                thighCm: Value(measurement.thighCm),
+                calfCm: Value(measurement.calfCm),
+                notes: Value(measurement.notes),
+                createdAt: Value(measurement.createdAt),
+                updatedAt: Value(measurement.updatedAt),
+                deletedAt: Value(measurement.deletedAt),
+              ),
+            );
+        return changed == 1;
+      });
+
+  Future<int> softDeleteBodyMeasurement(String id, int deletedAt) =>
+      transaction(() async {
+        requireCanonicalUuidV4(id, 'id');
+        final measurement =
+            await (select(bodyMeasurements)
+                  ..where((row) => row.id.equals(id) & row.deletedAt.isNull()))
+                .getSingleOrNull();
+        if (measurement == null) return 0;
+        if (deletedAt < measurement.updatedAt) {
+          throw ArgumentError.value(
+            deletedAt,
+            'deletedAt',
+            'Must not precede ${measurement.updatedAt}.',
+          );
+        }
+        return (update(
+          bodyMeasurements,
+        )..where((row) => row.id.equals(id))).write(
+          BodyMeasurementsCompanion(
+            updatedAt: Value(deletedAt),
+            deletedAt: Value(deletedAt),
+          ),
+        );
+      });
+
+  Future<int> restoreBodyMeasurement(
+    String id,
+    int updatedAt,
+  ) => transaction(() async {
+    requireCanonicalUuidV4(id, 'id');
+    final measurement =
+        await (select(bodyMeasurements)
+              ..where((row) => row.id.equals(id) & row.deletedAt.isNotNull()))
+            .getSingleOrNull();
+    if (measurement == null) return 0;
+    if (updatedAt < measurement.updatedAt) {
+      throw ArgumentError.value(
+        updatedAt,
+        'updatedAt',
+        'Must not precede ${measurement.updatedAt}.',
+      );
+    }
+    await _requireProfile(measurement.profileId);
+    return (update(bodyMeasurements)..where((row) => row.id.equals(id))).write(
+      BodyMeasurementsCompanion(
+        updatedAt: Value(updatedAt),
+        deletedAt: const Value(null),
+      ),
+    );
+  });
 
   Future<int> createPersonalRecord(PersonalRecordsCompanion record) =>
       transaction(() async {
@@ -197,6 +312,13 @@ class ProgressDao extends DatabaseAccessor<AppDatabase>
     );
     return (await getPersonalRecord(recordId))!;
   });
+
+  Future<void> _requireProfile(String id) async {
+    final profile = await (select(
+      appProfiles,
+    )..where((row) => row.id.equals(id))).getSingleOrNull();
+    if (profile == null) throw StateError('Profile $id does not exist.');
+  }
 
   Future<void> _validatePersonalRecord({
     required String profileId,

@@ -21,6 +21,8 @@ mixin _$ProgressDaoMixin on DatabaseAccessor<AppDatabase> {
       attachedDatabase.sessionExercises;
   $SessionSetsTable get sessionSets => attachedDatabase.sessionSets;
   $PersonalRecordsTable get personalRecords => attachedDatabase.personalRecords;
+  $BodyMeasurementsTable get bodyMeasurements =>
+      attachedDatabase.bodyMeasurements;
   ProgressDaoManager get managers => ProgressDaoManager(this);
 }
 
@@ -71,5 +73,10 @@ class ProgressDaoManager {
       $$PersonalRecordsTableTableManager(
         _db.attachedDatabase,
         _db.personalRecords,
+      );
+  $$BodyMeasurementsTableTableManager get bodyMeasurements =>
+      $$BodyMeasurementsTableTableManager(
+        _db.attachedDatabase,
+        _db.bodyMeasurements,
       );
 }

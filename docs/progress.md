@@ -114,7 +114,26 @@
 ### Known limitations
 
 - Feature repositories and analytics dashboard/UI integration remain out of scope.
-- No upgrade path beyond schema v5 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
+- At the end of this phase, schema v5 was the latest defined migration; unsupported future upgrades failed explicitly.
+- Cardio, timers, nutrition, media, and backup/restore remain unimplemented.
+
+## Phase 2C-2C — Body measurements: Complete
+
+- Added only the approved `body_measurements` table, profile foreign key, and `(profile_id, measured_at)` index. Measurement values and notes remain nullable; no additional range constraints were introduced.
+- Extended `ProgressDao` with CRUD, profile history ordered by measurement time, soft deletion, and restoration.
+- Migrated schema v5 to v6 while preserving existing data. Migration tests verify existing PR data and foreign-key integrity, and older migration paths also pass.
+- Added focused tests for nullable CRUD, history ordering, profile foreign-key enforcement, soft deletion/restoration, and v5-to-v6 migration.
+- `dart run build_runner build` and `dart format`: passed.
+- `flutter analyze`: passed with no issues.
+- Focused progress DAO and database/migration tests: passed (34 tests).
+- Full `flutter test`: passed (50 tests).
+- `flutter build apk --debug`: passed.
+- No dependencies were added. iOS compilation was not run because this work environment is Windows-based.
+
+### Known limitations
+
+- Feature repositories and progress UI integration remain out of scope.
+- No upgrade path beyond schema v6 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
 - Cardio, timers, nutrition, media, and backup/restore remain unimplemented.
 
 ## Next step

@@ -31,6 +31,159 @@ void main() {
   tearDown(() => database.close());
 
   test(
+    'body measurement CRUD preserves nullable fields and orders history',
+    () async {
+      final blankId = newUuidV4();
+      await database.progressDao.createBodyMeasurement(
+        _measurement(
+          id: blankId,
+          profileId: profileId,
+          measuredAt: 100,
+          createdAt: 100,
+        ),
+      );
+      var measurement = (await database.progressDao.getBodyMeasurement(
+        blankId,
+      ))!;
+      expect(measurement.weightKg, isNull);
+      expect(measurement.bodyFatPercent, isNull);
+      expect(measurement.chestCm, isNull);
+      expect(measurement.waistCm, isNull);
+      expect(measurement.hipsCm, isNull);
+      expect(measurement.armCm, isNull);
+      expect(measurement.thighCm, isNull);
+      expect(measurement.calfCm, isNull);
+      expect(measurement.notes, isNull);
+
+      expect(
+        await database.progressDao.updateBodyMeasurement(
+          measurement.copyWith(
+            weightKg: const Value(70),
+            bodyFatPercent: const Value(21),
+            chestCm: const Value(90),
+            waistCm: const Value(70),
+            hipsCm: const Value(95),
+            armCm: const Value(30),
+            thighCm: const Value(55),
+            calfCm: const Value(35),
+            notes: const Value('Updated measurement'),
+            updatedAt: 110,
+          ),
+        ),
+        isTrue,
+      );
+      measurement = (await database.progressDao.getBodyMeasurement(blankId))!;
+      expect(measurement.weightKg, 70);
+      expect(measurement.bodyFatPercent, 21);
+      expect(measurement.chestCm, 90);
+      expect(measurement.waistCm, 70);
+      expect(measurement.hipsCm, 95);
+      expect(measurement.armCm, 30);
+      expect(measurement.thighCm, 55);
+      expect(measurement.calfCm, 35);
+      expect(measurement.notes, 'Updated measurement');
+
+      expect(
+        await database.progressDao.updateBodyMeasurement(
+          measurement.copyWith(
+            weightKg: const Value(null),
+            bodyFatPercent: const Value(null),
+            chestCm: const Value(null),
+            waistCm: const Value(null),
+            hipsCm: const Value(null),
+            armCm: const Value(null),
+            thighCm: const Value(null),
+            calfCm: const Value(null),
+            notes: const Value(null),
+            updatedAt: 111,
+          ),
+        ),
+        isTrue,
+      );
+      final olderId = newUuidV4();
+      final newerId = newUuidV4();
+      await database.progressDao.createBodyMeasurement(
+        _measurement(
+          id: olderId,
+          profileId: profileId,
+          measuredAt: 200,
+          createdAt: 200,
+        ),
+      );
+      await database.progressDao.createBodyMeasurement(
+        _measurement(
+          id: newerId,
+          profileId: profileId,
+          measuredAt: 300,
+          createdAt: 300,
+        ),
+      );
+      expect(
+        (await database.progressDao.getBodyMeasurementsForProfile(
+          profileId,
+        )).map((row) => row.id),
+        [newerId, olderId, blankId],
+      );
+    },
+  );
+
+  test(
+    'body measurements enforce profile FK and support tombstone restore',
+    () async {
+      final id = newUuidV4();
+      await expectLater(
+        database.progressDao.createBodyMeasurement(
+          _measurement(
+            id: id,
+            profileId: newUuidV4(),
+            measuredAt: 10,
+            createdAt: 10,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        database
+            .into(database.bodyMeasurements)
+            .insert(
+              _measurement(
+                profileId: newUuidV4(),
+                measuredAt: 10,
+                createdAt: 10,
+              ),
+            ),
+        throwsA(anything),
+      );
+
+      await database.progressDao.createBodyMeasurement(
+        _measurement(
+          id: id,
+          profileId: profileId,
+          measuredAt: 10,
+          createdAt: 10,
+        ),
+      );
+      expect(await database.progressDao.softDeleteBodyMeasurement(id, 20), 1);
+      expect(
+        await database.progressDao.getBodyMeasurementsForProfile(profileId),
+        isEmpty,
+      );
+      expect(await database.progressDao.getBodyMeasurement(id), isNotNull);
+      expect(await database.progressDao.restoreBodyMeasurement(id, 30), 1);
+      expect(
+        (await database.progressDao.getBodyMeasurementsForProfile(
+          profileId,
+        )).single.id,
+        id,
+      );
+      expect(
+        (await database.progressDao.getBodyMeasurement(id))!.deletedAt,
+        isNull,
+      );
+    },
+  );
+
+  test(
     'CRUD supports all approved record types and estimated labeling',
     () async {
       final source = await _createCompletedSourceSet(
@@ -416,6 +569,38 @@ PersonalRecordsCompanion _record({
   sessionSetId: Value(sessionSetId),
   createdAt: createdAt ?? achievedAt,
   updatedAt: createdAt ?? achievedAt,
+  deletedAt: const Value(null),
+);
+
+BodyMeasurementsCompanion _measurement({
+  String? id,
+  required String profileId,
+  required int measuredAt,
+  required int createdAt,
+  double? weightKg,
+  double? bodyFatPercent,
+  double? chestCm,
+  double? waistCm,
+  double? hipsCm,
+  double? armCm,
+  double? thighCm,
+  double? calfCm,
+  String? notes,
+}) => BodyMeasurementsCompanion.insert(
+  id: Value(id ?? newUuidV4()),
+  profileId: profileId,
+  measuredAt: measuredAt,
+  weightKg: Value(weightKg),
+  bodyFatPercent: Value(bodyFatPercent),
+  chestCm: Value(chestCm),
+  waistCm: Value(waistCm),
+  hipsCm: Value(hipsCm),
+  armCm: Value(armCm),
+  thighCm: Value(thighCm),
+  calfCm: Value(calfCm),
+  notes: Value(notes),
+  createdAt: createdAt,
+  updatedAt: createdAt,
   deletedAt: const Value(null),
 );
 
