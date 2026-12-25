@@ -134,7 +134,20 @@
 
 - Feature repositories and progress UI integration remain out of scope.
 - No upgrade path beyond schema v6 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
-- Cardio, timers, nutrition, media, and backup/restore remain unimplemented.
+- At the end of this phase, cardio, timers, nutrition, media, and backup/restore remained out of scope.
+
+## Phase 2D-1 — Timers and guided cardio: Complete
+
+- Added exactly `timer_presets`, `timer_runs`, `cardio_guided_templates`, and `cardio_guided_phases` with the approved columns, defaults, foreign keys, deletion policies, and indexes.
+- Added `TimerDao` and `CardioDao` CRUD, profile/owner validation, history queries, soft deletion, and restoration. Timer configuration JSON is stored unchanged with its configuration version.
+- Migrated schema v6 to v7 in dependency order. The migration preserves PR and body-measurement data, and verifies foreign-key integrity. Older migration paths were updated and pass.
+- Deferred `virtual_journeys`, `journey_checkpoints`, `cardio_sessions`, `treadmill_segments`, and `audio_cue_references` until their required media dependencies are implemented.
+- `dart run build_runner build` and `dart format`: passed.
+- `flutter analyze`: passed with no issues.
+- Focused cardio, timer, and database/migration tests: passed (31 tests).
+- Full `flutter test`: passed (54 tests).
+- `flutter build apk --debug`: passed.
+- No dependencies were added. iOS compilation was not run because this work environment is Windows-based.
 
 ## Next step
 

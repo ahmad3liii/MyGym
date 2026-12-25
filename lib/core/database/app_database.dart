@@ -3,8 +3,10 @@ import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/exercise_library/data/database/exercise_library_dao.dart';
+import '../../features/cardio/data/database/cardio_dao.dart';
 import '../../features/profile/data/database/profile_dao.dart';
 import '../../features/progress_analytics/data/database/progress_dao.dart';
+import '../../features/timers/data/database/timer_dao.dart';
 import '../../features/training_programs/data/database/program_dao.dart';
 import '../../features/workout_sessions/data/database/workout_dao.dart';
 import 'uuid.dart';
@@ -39,8 +41,20 @@ part 'app_database.g.dart';
     RestPeriods,
     PersonalRecords,
     BodyMeasurements,
+    TimerPresets,
+    TimerRuns,
+    CardioGuidedTemplates,
+    CardioGuidedPhases,
   ],
-  daos: [ProfileDao, ExerciseLibraryDao, ProgramDao, WorkoutDao, ProgressDao],
+  daos: [
+    ProfileDao,
+    ExerciseLibraryDao,
+    ProgramDao,
+    WorkoutDao,
+    ProgressDao,
+    CardioDao,
+    TimerDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : this.withExecutor(driftDatabase(name: 'liftriq'));
@@ -50,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,7 +73,7 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      if (from < 1 || to > 6 || from >= to) {
+      if (from < 1 || to > 7 || from >= to) {
         throw StateError(
           'No migration path is defined from schema $from to schema $to.',
         );
@@ -93,9 +107,16 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(personalRecords);
         await _createPersonalRecordIndexes();
       }
-      if (to >= 6) {
+      if (from < 6 && to >= 6) {
         await migrator.createTable(bodyMeasurements);
         await _createBodyMeasurementIndexes();
+      }
+      if (from < 7 && to >= 7) {
+        await migrator.createTable(timerPresets);
+        await migrator.createTable(timerRuns);
+        await migrator.createTable(cardioGuidedTemplates);
+        await migrator.createTable(cardioGuidedPhases);
+        await _createCardioTimerIndexes();
       }
     },
     beforeOpen: (details) async {
@@ -154,6 +175,19 @@ class AppDatabase extends _$AppDatabase {
     await _createSessionIndexes();
     await _createPersonalRecordIndexes();
     await _createBodyMeasurementIndexes();
+    await _createCardioTimerIndexes();
+  }
+
+  Future<void> _createCardioTimerIndexes() async {
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_cardio_guided_phase_number_active
+      ON cardio_guided_phases(template_id, phase_number)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE INDEX idx_timer_runs_profile_started
+      ON timer_runs(profile_id, started_at)
+    ''');
   }
 
   Future<void> _createProgramIndexes() async {
@@ -859,6 +893,101 @@ class BodyMeasurements extends Table {
   RealColumn get thighCm => real().nullable()();
   RealColumn get calfCm => real().nullable()();
   TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TimerPresets extends Table {
+  @override
+  String get tableName => 'timer_presets';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get name => text()();
+  TextColumn get timerType => text()();
+  TextColumn get configurationJson => text()();
+  IntColumn get configurationVersion => integer()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TimerRuns extends Table {
+  @override
+  String get tableName => 'timer_runs';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get presetId => text().nullable().references(
+    TimerPresets,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get workoutSessionId => text().nullable().references(
+    WorkoutSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get timerType => text()();
+  IntColumn get startedAt => integer()();
+  IntColumn get endedAt => integer().nullable()();
+  IntColumn get elapsedMs => integer().withDefault(const Constant(0))();
+  TextColumn get configurationJson => text()();
+  IntColumn get configurationVersion => integer()();
+  TextColumn get status => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CardioGuidedTemplates extends Table {
+  @override
+  String get tableName => 'cardio_guided_templates';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get name => text()();
+  TextColumn get activityType => text()();
+  TextColumn get description => text().nullable()();
+  IntColumn get configurationVersion => integer()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CardioGuidedPhases extends Table {
+  @override
+  String get tableName => 'cardio_guided_phases';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get templateId => text().references(
+    CardioGuidedTemplates,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get phaseNumber => integer()();
+  TextColumn get phaseType => text()();
+  IntColumn get durationMs => integer().nullable()();
+  RealColumn get distanceM => real().nullable()();
+  RealColumn get targetSpeedKph => real().nullable()();
+  RealColumn get targetInclinePercent => real().nullable()();
+  IntColumn get targetHeartRateBpm => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();

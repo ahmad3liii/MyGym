@@ -15936,6 +15936,2733 @@ class BodyMeasurementsCompanion extends UpdateCompanion<BodyMeasurement> {
   }
 }
 
+class $TimerPresetsTable extends TimerPresets
+    with TableInfo<$TimerPresetsTable, TimerPreset> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TimerPresetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newUuidV4,
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES app_profile (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timerTypeMeta = const VerificationMeta(
+    'timerType',
+  );
+  @override
+  late final GeneratedColumn<String> timerType = GeneratedColumn<String>(
+    'timer_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _configurationJsonMeta = const VerificationMeta(
+    'configurationJson',
+  );
+  @override
+  late final GeneratedColumn<String> configurationJson =
+      GeneratedColumn<String>(
+        'configuration_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _configurationVersionMeta =
+      const VerificationMeta('configurationVersion');
+  @override
+  late final GeneratedColumn<int> configurationVersion = GeneratedColumn<int>(
+    'configuration_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    profileId,
+    name,
+    timerType,
+    configurationJson,
+    configurationVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'timer_presets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimerPreset> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('timer_type')) {
+      context.handle(
+        _timerTypeMeta,
+        timerType.isAcceptableOrUnknown(data['timer_type']!, _timerTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timerTypeMeta);
+    }
+    if (data.containsKey('configuration_json')) {
+      context.handle(
+        _configurationJsonMeta,
+        configurationJson.isAcceptableOrUnknown(
+          data['configuration_json']!,
+          _configurationJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationJsonMeta);
+    }
+    if (data.containsKey('configuration_version')) {
+      context.handle(
+        _configurationVersionMeta,
+        configurationVersion.isAcceptableOrUnknown(
+          data['configuration_version']!,
+          _configurationVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationVersionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TimerPreset map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimerPreset(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      timerType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timer_type'],
+      )!,
+      configurationJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}configuration_json'],
+      )!,
+      configurationVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}configuration_version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TimerPresetsTable createAlias(String alias) {
+    return $TimerPresetsTable(attachedDatabase, alias);
+  }
+}
+
+class TimerPreset extends DataClass implements Insertable<TimerPreset> {
+  final String id;
+  final String profileId;
+  final String name;
+  final String timerType;
+  final String configurationJson;
+  final int configurationVersion;
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  const TimerPreset({
+    required this.id,
+    required this.profileId,
+    required this.name,
+    required this.timerType,
+    required this.configurationJson,
+    required this.configurationVersion,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['profile_id'] = Variable<String>(profileId);
+    map['name'] = Variable<String>(name);
+    map['timer_type'] = Variable<String>(timerType);
+    map['configuration_json'] = Variable<String>(configurationJson);
+    map['configuration_version'] = Variable<int>(configurationVersion);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    return map;
+  }
+
+  TimerPresetsCompanion toCompanion(bool nullToAbsent) {
+    return TimerPresetsCompanion(
+      id: Value(id),
+      profileId: Value(profileId),
+      name: Value(name),
+      timerType: Value(timerType),
+      configurationJson: Value(configurationJson),
+      configurationVersion: Value(configurationVersion),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TimerPreset.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimerPreset(
+      id: serializer.fromJson<String>(json['id']),
+      profileId: serializer.fromJson<String>(json['profileId']),
+      name: serializer.fromJson<String>(json['name']),
+      timerType: serializer.fromJson<String>(json['timerType']),
+      configurationJson: serializer.fromJson<String>(json['configurationJson']),
+      configurationVersion: serializer.fromJson<int>(
+        json['configurationVersion'],
+      ),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'profileId': serializer.toJson<String>(profileId),
+      'name': serializer.toJson<String>(name),
+      'timerType': serializer.toJson<String>(timerType),
+      'configurationJson': serializer.toJson<String>(configurationJson),
+      'configurationVersion': serializer.toJson<int>(configurationVersion),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+    };
+  }
+
+  TimerPreset copyWith({
+    String? id,
+    String? profileId,
+    String? name,
+    String? timerType,
+    String? configurationJson,
+    int? configurationVersion,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+  }) => TimerPreset(
+    id: id ?? this.id,
+    profileId: profileId ?? this.profileId,
+    name: name ?? this.name,
+    timerType: timerType ?? this.timerType,
+    configurationJson: configurationJson ?? this.configurationJson,
+    configurationVersion: configurationVersion ?? this.configurationVersion,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TimerPreset copyWithCompanion(TimerPresetsCompanion data) {
+    return TimerPreset(
+      id: data.id.present ? data.id.value : this.id,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      name: data.name.present ? data.name.value : this.name,
+      timerType: data.timerType.present ? data.timerType.value : this.timerType,
+      configurationJson: data.configurationJson.present
+          ? data.configurationJson.value
+          : this.configurationJson,
+      configurationVersion: data.configurationVersion.present
+          ? data.configurationVersion.value
+          : this.configurationVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimerPreset(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('name: $name, ')
+          ..write('timerType: $timerType, ')
+          ..write('configurationJson: $configurationJson, ')
+          ..write('configurationVersion: $configurationVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    profileId,
+    name,
+    timerType,
+    configurationJson,
+    configurationVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimerPreset &&
+          other.id == this.id &&
+          other.profileId == this.profileId &&
+          other.name == this.name &&
+          other.timerType == this.timerType &&
+          other.configurationJson == this.configurationJson &&
+          other.configurationVersion == this.configurationVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TimerPresetsCompanion extends UpdateCompanion<TimerPreset> {
+  final Value<String> id;
+  final Value<String> profileId;
+  final Value<String> name;
+  final Value<String> timerType;
+  final Value<String> configurationJson;
+  final Value<int> configurationVersion;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rowid;
+  const TimerPresetsCompanion({
+    this.id = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.timerType = const Value.absent(),
+    this.configurationJson = const Value.absent(),
+    this.configurationVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimerPresetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String profileId,
+    required String name,
+    required String timerType,
+    required String configurationJson,
+    required int configurationVersion,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       name = Value(name),
+       timerType = Value(timerType),
+       configurationJson = Value(configurationJson),
+       configurationVersion = Value(configurationVersion),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TimerPreset> custom({
+    Expression<String>? id,
+    Expression<String>? profileId,
+    Expression<String>? name,
+    Expression<String>? timerType,
+    Expression<String>? configurationJson,
+    Expression<int>? configurationVersion,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (profileId != null) 'profile_id': profileId,
+      if (name != null) 'name': name,
+      if (timerType != null) 'timer_type': timerType,
+      if (configurationJson != null) 'configuration_json': configurationJson,
+      if (configurationVersion != null)
+        'configuration_version': configurationVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimerPresetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? profileId,
+    Value<String>? name,
+    Value<String>? timerType,
+    Value<String>? configurationJson,
+    Value<int>? configurationVersion,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TimerPresetsCompanion(
+      id: id ?? this.id,
+      profileId: profileId ?? this.profileId,
+      name: name ?? this.name,
+      timerType: timerType ?? this.timerType,
+      configurationJson: configurationJson ?? this.configurationJson,
+      configurationVersion: configurationVersion ?? this.configurationVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (timerType.present) {
+      map['timer_type'] = Variable<String>(timerType.value);
+    }
+    if (configurationJson.present) {
+      map['configuration_json'] = Variable<String>(configurationJson.value);
+    }
+    if (configurationVersion.present) {
+      map['configuration_version'] = Variable<int>(configurationVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimerPresetsCompanion(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('name: $name, ')
+          ..write('timerType: $timerType, ')
+          ..write('configurationJson: $configurationJson, ')
+          ..write('configurationVersion: $configurationVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TimerRunsTable extends TimerRuns
+    with TableInfo<$TimerRunsTable, TimerRun> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TimerRunsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newUuidV4,
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES app_profile (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _presetIdMeta = const VerificationMeta(
+    'presetId',
+  );
+  @override
+  late final GeneratedColumn<String> presetId = GeneratedColumn<String>(
+    'preset_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES timer_presets (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _workoutSessionIdMeta = const VerificationMeta(
+    'workoutSessionId',
+  );
+  @override
+  late final GeneratedColumn<String> workoutSessionId = GeneratedColumn<String>(
+    'workout_session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES workout_sessions (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _timerTypeMeta = const VerificationMeta(
+    'timerType',
+  );
+  @override
+  late final GeneratedColumn<String> timerType = GeneratedColumn<String>(
+    'timer_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<int> startedAt = GeneratedColumn<int>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<int> endedAt = GeneratedColumn<int>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _elapsedMsMeta = const VerificationMeta(
+    'elapsedMs',
+  );
+  @override
+  late final GeneratedColumn<int> elapsedMs = GeneratedColumn<int>(
+    'elapsed_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _configurationJsonMeta = const VerificationMeta(
+    'configurationJson',
+  );
+  @override
+  late final GeneratedColumn<String> configurationJson =
+      GeneratedColumn<String>(
+        'configuration_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _configurationVersionMeta =
+      const VerificationMeta('configurationVersion');
+  @override
+  late final GeneratedColumn<int> configurationVersion = GeneratedColumn<int>(
+    'configuration_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    profileId,
+    presetId,
+    workoutSessionId,
+    timerType,
+    startedAt,
+    endedAt,
+    elapsedMs,
+    configurationJson,
+    configurationVersion,
+    status,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'timer_runs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TimerRun> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('preset_id')) {
+      context.handle(
+        _presetIdMeta,
+        presetId.isAcceptableOrUnknown(data['preset_id']!, _presetIdMeta),
+      );
+    }
+    if (data.containsKey('workout_session_id')) {
+      context.handle(
+        _workoutSessionIdMeta,
+        workoutSessionId.isAcceptableOrUnknown(
+          data['workout_session_id']!,
+          _workoutSessionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timer_type')) {
+      context.handle(
+        _timerTypeMeta,
+        timerType.isAcceptableOrUnknown(data['timer_type']!, _timerTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timerTypeMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    if (data.containsKey('elapsed_ms')) {
+      context.handle(
+        _elapsedMsMeta,
+        elapsedMs.isAcceptableOrUnknown(data['elapsed_ms']!, _elapsedMsMeta),
+      );
+    }
+    if (data.containsKey('configuration_json')) {
+      context.handle(
+        _configurationJsonMeta,
+        configurationJson.isAcceptableOrUnknown(
+          data['configuration_json']!,
+          _configurationJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationJsonMeta);
+    }
+    if (data.containsKey('configuration_version')) {
+      context.handle(
+        _configurationVersionMeta,
+        configurationVersion.isAcceptableOrUnknown(
+          data['configuration_version']!,
+          _configurationVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationVersionMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TimerRun map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TimerRun(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      presetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preset_id'],
+      ),
+      workoutSessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workout_session_id'],
+      ),
+      timerType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timer_type'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at'],
+      ),
+      elapsedMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}elapsed_ms'],
+      )!,
+      configurationJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}configuration_json'],
+      )!,
+      configurationVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}configuration_version'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TimerRunsTable createAlias(String alias) {
+    return $TimerRunsTable(attachedDatabase, alias);
+  }
+}
+
+class TimerRun extends DataClass implements Insertable<TimerRun> {
+  final String id;
+  final String profileId;
+  final String? presetId;
+  final String? workoutSessionId;
+  final String timerType;
+  final int startedAt;
+  final int? endedAt;
+  final int elapsedMs;
+  final String configurationJson;
+  final int configurationVersion;
+  final String status;
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  const TimerRun({
+    required this.id,
+    required this.profileId,
+    this.presetId,
+    this.workoutSessionId,
+    required this.timerType,
+    required this.startedAt,
+    this.endedAt,
+    required this.elapsedMs,
+    required this.configurationJson,
+    required this.configurationVersion,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['profile_id'] = Variable<String>(profileId);
+    if (!nullToAbsent || presetId != null) {
+      map['preset_id'] = Variable<String>(presetId);
+    }
+    if (!nullToAbsent || workoutSessionId != null) {
+      map['workout_session_id'] = Variable<String>(workoutSessionId);
+    }
+    map['timer_type'] = Variable<String>(timerType);
+    map['started_at'] = Variable<int>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<int>(endedAt);
+    }
+    map['elapsed_ms'] = Variable<int>(elapsedMs);
+    map['configuration_json'] = Variable<String>(configurationJson);
+    map['configuration_version'] = Variable<int>(configurationVersion);
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    return map;
+  }
+
+  TimerRunsCompanion toCompanion(bool nullToAbsent) {
+    return TimerRunsCompanion(
+      id: Value(id),
+      profileId: Value(profileId),
+      presetId: presetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presetId),
+      workoutSessionId: workoutSessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workoutSessionId),
+      timerType: Value(timerType),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      elapsedMs: Value(elapsedMs),
+      configurationJson: Value(configurationJson),
+      configurationVersion: Value(configurationVersion),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TimerRun.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TimerRun(
+      id: serializer.fromJson<String>(json['id']),
+      profileId: serializer.fromJson<String>(json['profileId']),
+      presetId: serializer.fromJson<String?>(json['presetId']),
+      workoutSessionId: serializer.fromJson<String?>(json['workoutSessionId']),
+      timerType: serializer.fromJson<String>(json['timerType']),
+      startedAt: serializer.fromJson<int>(json['startedAt']),
+      endedAt: serializer.fromJson<int?>(json['endedAt']),
+      elapsedMs: serializer.fromJson<int>(json['elapsedMs']),
+      configurationJson: serializer.fromJson<String>(json['configurationJson']),
+      configurationVersion: serializer.fromJson<int>(
+        json['configurationVersion'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'profileId': serializer.toJson<String>(profileId),
+      'presetId': serializer.toJson<String?>(presetId),
+      'workoutSessionId': serializer.toJson<String?>(workoutSessionId),
+      'timerType': serializer.toJson<String>(timerType),
+      'startedAt': serializer.toJson<int>(startedAt),
+      'endedAt': serializer.toJson<int?>(endedAt),
+      'elapsedMs': serializer.toJson<int>(elapsedMs),
+      'configurationJson': serializer.toJson<String>(configurationJson),
+      'configurationVersion': serializer.toJson<int>(configurationVersion),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+    };
+  }
+
+  TimerRun copyWith({
+    String? id,
+    String? profileId,
+    Value<String?> presetId = const Value.absent(),
+    Value<String?> workoutSessionId = const Value.absent(),
+    String? timerType,
+    int? startedAt,
+    Value<int?> endedAt = const Value.absent(),
+    int? elapsedMs,
+    String? configurationJson,
+    int? configurationVersion,
+    String? status,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+  }) => TimerRun(
+    id: id ?? this.id,
+    profileId: profileId ?? this.profileId,
+    presetId: presetId.present ? presetId.value : this.presetId,
+    workoutSessionId: workoutSessionId.present
+        ? workoutSessionId.value
+        : this.workoutSessionId,
+    timerType: timerType ?? this.timerType,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    elapsedMs: elapsedMs ?? this.elapsedMs,
+    configurationJson: configurationJson ?? this.configurationJson,
+    configurationVersion: configurationVersion ?? this.configurationVersion,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TimerRun copyWithCompanion(TimerRunsCompanion data) {
+    return TimerRun(
+      id: data.id.present ? data.id.value : this.id,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      presetId: data.presetId.present ? data.presetId.value : this.presetId,
+      workoutSessionId: data.workoutSessionId.present
+          ? data.workoutSessionId.value
+          : this.workoutSessionId,
+      timerType: data.timerType.present ? data.timerType.value : this.timerType,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      elapsedMs: data.elapsedMs.present ? data.elapsedMs.value : this.elapsedMs,
+      configurationJson: data.configurationJson.present
+          ? data.configurationJson.value
+          : this.configurationJson,
+      configurationVersion: data.configurationVersion.present
+          ? data.configurationVersion.value
+          : this.configurationVersion,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimerRun(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('presetId: $presetId, ')
+          ..write('workoutSessionId: $workoutSessionId, ')
+          ..write('timerType: $timerType, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('elapsedMs: $elapsedMs, ')
+          ..write('configurationJson: $configurationJson, ')
+          ..write('configurationVersion: $configurationVersion, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    profileId,
+    presetId,
+    workoutSessionId,
+    timerType,
+    startedAt,
+    endedAt,
+    elapsedMs,
+    configurationJson,
+    configurationVersion,
+    status,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TimerRun &&
+          other.id == this.id &&
+          other.profileId == this.profileId &&
+          other.presetId == this.presetId &&
+          other.workoutSessionId == this.workoutSessionId &&
+          other.timerType == this.timerType &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.elapsedMs == this.elapsedMs &&
+          other.configurationJson == this.configurationJson &&
+          other.configurationVersion == this.configurationVersion &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TimerRunsCompanion extends UpdateCompanion<TimerRun> {
+  final Value<String> id;
+  final Value<String> profileId;
+  final Value<String?> presetId;
+  final Value<String?> workoutSessionId;
+  final Value<String> timerType;
+  final Value<int> startedAt;
+  final Value<int?> endedAt;
+  final Value<int> elapsedMs;
+  final Value<String> configurationJson;
+  final Value<int> configurationVersion;
+  final Value<String> status;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rowid;
+  const TimerRunsCompanion({
+    this.id = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.presetId = const Value.absent(),
+    this.workoutSessionId = const Value.absent(),
+    this.timerType = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.elapsedMs = const Value.absent(),
+    this.configurationJson = const Value.absent(),
+    this.configurationVersion = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TimerRunsCompanion.insert({
+    this.id = const Value.absent(),
+    required String profileId,
+    this.presetId = const Value.absent(),
+    this.workoutSessionId = const Value.absent(),
+    required String timerType,
+    required int startedAt,
+    this.endedAt = const Value.absent(),
+    this.elapsedMs = const Value.absent(),
+    required String configurationJson,
+    required int configurationVersion,
+    required String status,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       timerType = Value(timerType),
+       startedAt = Value(startedAt),
+       configurationJson = Value(configurationJson),
+       configurationVersion = Value(configurationVersion),
+       status = Value(status),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TimerRun> custom({
+    Expression<String>? id,
+    Expression<String>? profileId,
+    Expression<String>? presetId,
+    Expression<String>? workoutSessionId,
+    Expression<String>? timerType,
+    Expression<int>? startedAt,
+    Expression<int>? endedAt,
+    Expression<int>? elapsedMs,
+    Expression<String>? configurationJson,
+    Expression<int>? configurationVersion,
+    Expression<String>? status,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (profileId != null) 'profile_id': profileId,
+      if (presetId != null) 'preset_id': presetId,
+      if (workoutSessionId != null) 'workout_session_id': workoutSessionId,
+      if (timerType != null) 'timer_type': timerType,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (elapsedMs != null) 'elapsed_ms': elapsedMs,
+      if (configurationJson != null) 'configuration_json': configurationJson,
+      if (configurationVersion != null)
+        'configuration_version': configurationVersion,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TimerRunsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? profileId,
+    Value<String?>? presetId,
+    Value<String?>? workoutSessionId,
+    Value<String>? timerType,
+    Value<int>? startedAt,
+    Value<int?>? endedAt,
+    Value<int>? elapsedMs,
+    Value<String>? configurationJson,
+    Value<int>? configurationVersion,
+    Value<String>? status,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TimerRunsCompanion(
+      id: id ?? this.id,
+      profileId: profileId ?? this.profileId,
+      presetId: presetId ?? this.presetId,
+      workoutSessionId: workoutSessionId ?? this.workoutSessionId,
+      timerType: timerType ?? this.timerType,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      elapsedMs: elapsedMs ?? this.elapsedMs,
+      configurationJson: configurationJson ?? this.configurationJson,
+      configurationVersion: configurationVersion ?? this.configurationVersion,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (presetId.present) {
+      map['preset_id'] = Variable<String>(presetId.value);
+    }
+    if (workoutSessionId.present) {
+      map['workout_session_id'] = Variable<String>(workoutSessionId.value);
+    }
+    if (timerType.present) {
+      map['timer_type'] = Variable<String>(timerType.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<int>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<int>(endedAt.value);
+    }
+    if (elapsedMs.present) {
+      map['elapsed_ms'] = Variable<int>(elapsedMs.value);
+    }
+    if (configurationJson.present) {
+      map['configuration_json'] = Variable<String>(configurationJson.value);
+    }
+    if (configurationVersion.present) {
+      map['configuration_version'] = Variable<int>(configurationVersion.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TimerRunsCompanion(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('presetId: $presetId, ')
+          ..write('workoutSessionId: $workoutSessionId, ')
+          ..write('timerType: $timerType, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('elapsedMs: $elapsedMs, ')
+          ..write('configurationJson: $configurationJson, ')
+          ..write('configurationVersion: $configurationVersion, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CardioGuidedTemplatesTable extends CardioGuidedTemplates
+    with TableInfo<$CardioGuidedTemplatesTable, CardioGuidedTemplate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CardioGuidedTemplatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newUuidV4,
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES app_profile (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activityTypeMeta = const VerificationMeta(
+    'activityType',
+  );
+  @override
+  late final GeneratedColumn<String> activityType = GeneratedColumn<String>(
+    'activity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _configurationVersionMeta =
+      const VerificationMeta('configurationVersion');
+  @override
+  late final GeneratedColumn<int> configurationVersion = GeneratedColumn<int>(
+    'configuration_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    profileId,
+    name,
+    activityType,
+    description,
+    configurationVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cardio_guided_templates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CardioGuidedTemplate> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('activity_type')) {
+      context.handle(
+        _activityTypeMeta,
+        activityType.isAcceptableOrUnknown(
+          data['activity_type']!,
+          _activityTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_activityTypeMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('configuration_version')) {
+      context.handle(
+        _configurationVersionMeta,
+        configurationVersion.isAcceptableOrUnknown(
+          data['configuration_version']!,
+          _configurationVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_configurationVersionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CardioGuidedTemplate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CardioGuidedTemplate(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      activityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity_type'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      configurationVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}configuration_version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $CardioGuidedTemplatesTable createAlias(String alias) {
+    return $CardioGuidedTemplatesTable(attachedDatabase, alias);
+  }
+}
+
+class CardioGuidedTemplate extends DataClass
+    implements Insertable<CardioGuidedTemplate> {
+  final String id;
+  final String profileId;
+  final String name;
+  final String activityType;
+  final String? description;
+  final int configurationVersion;
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  const CardioGuidedTemplate({
+    required this.id,
+    required this.profileId,
+    required this.name,
+    required this.activityType,
+    this.description,
+    required this.configurationVersion,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['profile_id'] = Variable<String>(profileId);
+    map['name'] = Variable<String>(name);
+    map['activity_type'] = Variable<String>(activityType);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['configuration_version'] = Variable<int>(configurationVersion);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    return map;
+  }
+
+  CardioGuidedTemplatesCompanion toCompanion(bool nullToAbsent) {
+    return CardioGuidedTemplatesCompanion(
+      id: Value(id),
+      profileId: Value(profileId),
+      name: Value(name),
+      activityType: Value(activityType),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      configurationVersion: Value(configurationVersion),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory CardioGuidedTemplate.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CardioGuidedTemplate(
+      id: serializer.fromJson<String>(json['id']),
+      profileId: serializer.fromJson<String>(json['profileId']),
+      name: serializer.fromJson<String>(json['name']),
+      activityType: serializer.fromJson<String>(json['activityType']),
+      description: serializer.fromJson<String?>(json['description']),
+      configurationVersion: serializer.fromJson<int>(
+        json['configurationVersion'],
+      ),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'profileId': serializer.toJson<String>(profileId),
+      'name': serializer.toJson<String>(name),
+      'activityType': serializer.toJson<String>(activityType),
+      'description': serializer.toJson<String?>(description),
+      'configurationVersion': serializer.toJson<int>(configurationVersion),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+    };
+  }
+
+  CardioGuidedTemplate copyWith({
+    String? id,
+    String? profileId,
+    String? name,
+    String? activityType,
+    Value<String?> description = const Value.absent(),
+    int? configurationVersion,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+  }) => CardioGuidedTemplate(
+    id: id ?? this.id,
+    profileId: profileId ?? this.profileId,
+    name: name ?? this.name,
+    activityType: activityType ?? this.activityType,
+    description: description.present ? description.value : this.description,
+    configurationVersion: configurationVersion ?? this.configurationVersion,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  CardioGuidedTemplate copyWithCompanion(CardioGuidedTemplatesCompanion data) {
+    return CardioGuidedTemplate(
+      id: data.id.present ? data.id.value : this.id,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      name: data.name.present ? data.name.value : this.name,
+      activityType: data.activityType.present
+          ? data.activityType.value
+          : this.activityType,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      configurationVersion: data.configurationVersion.present
+          ? data.configurationVersion.value
+          : this.configurationVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardioGuidedTemplate(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('name: $name, ')
+          ..write('activityType: $activityType, ')
+          ..write('description: $description, ')
+          ..write('configurationVersion: $configurationVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    profileId,
+    name,
+    activityType,
+    description,
+    configurationVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CardioGuidedTemplate &&
+          other.id == this.id &&
+          other.profileId == this.profileId &&
+          other.name == this.name &&
+          other.activityType == this.activityType &&
+          other.description == this.description &&
+          other.configurationVersion == this.configurationVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class CardioGuidedTemplatesCompanion
+    extends UpdateCompanion<CardioGuidedTemplate> {
+  final Value<String> id;
+  final Value<String> profileId;
+  final Value<String> name;
+  final Value<String> activityType;
+  final Value<String?> description;
+  final Value<int> configurationVersion;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rowid;
+  const CardioGuidedTemplatesCompanion({
+    this.id = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.activityType = const Value.absent(),
+    this.description = const Value.absent(),
+    this.configurationVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CardioGuidedTemplatesCompanion.insert({
+    this.id = const Value.absent(),
+    required String profileId,
+    required String name,
+    required String activityType,
+    this.description = const Value.absent(),
+    required int configurationVersion,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       name = Value(name),
+       activityType = Value(activityType),
+       configurationVersion = Value(configurationVersion),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CardioGuidedTemplate> custom({
+    Expression<String>? id,
+    Expression<String>? profileId,
+    Expression<String>? name,
+    Expression<String>? activityType,
+    Expression<String>? description,
+    Expression<int>? configurationVersion,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (profileId != null) 'profile_id': profileId,
+      if (name != null) 'name': name,
+      if (activityType != null) 'activity_type': activityType,
+      if (description != null) 'description': description,
+      if (configurationVersion != null)
+        'configuration_version': configurationVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CardioGuidedTemplatesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? profileId,
+    Value<String>? name,
+    Value<String>? activityType,
+    Value<String?>? description,
+    Value<int>? configurationVersion,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return CardioGuidedTemplatesCompanion(
+      id: id ?? this.id,
+      profileId: profileId ?? this.profileId,
+      name: name ?? this.name,
+      activityType: activityType ?? this.activityType,
+      description: description ?? this.description,
+      configurationVersion: configurationVersion ?? this.configurationVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (activityType.present) {
+      map['activity_type'] = Variable<String>(activityType.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (configurationVersion.present) {
+      map['configuration_version'] = Variable<int>(configurationVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardioGuidedTemplatesCompanion(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('name: $name, ')
+          ..write('activityType: $activityType, ')
+          ..write('description: $description, ')
+          ..write('configurationVersion: $configurationVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CardioGuidedPhasesTable extends CardioGuidedPhases
+    with TableInfo<$CardioGuidedPhasesTable, CardioGuidedPhase> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CardioGuidedPhasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newUuidV4,
+  );
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'template_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cardio_guided_templates (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _phaseNumberMeta = const VerificationMeta(
+    'phaseNumber',
+  );
+  @override
+  late final GeneratedColumn<int> phaseNumber = GeneratedColumn<int>(
+    'phase_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phaseTypeMeta = const VerificationMeta(
+    'phaseType',
+  );
+  @override
+  late final GeneratedColumn<String> phaseType = GeneratedColumn<String>(
+    'phase_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _distanceMMeta = const VerificationMeta(
+    'distanceM',
+  );
+  @override
+  late final GeneratedColumn<double> distanceM = GeneratedColumn<double>(
+    'distance_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetSpeedKphMeta = const VerificationMeta(
+    'targetSpeedKph',
+  );
+  @override
+  late final GeneratedColumn<double> targetSpeedKph = GeneratedColumn<double>(
+    'target_speed_kph',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetInclinePercentMeta =
+      const VerificationMeta('targetInclinePercent');
+  @override
+  late final GeneratedColumn<double> targetInclinePercent =
+      GeneratedColumn<double>(
+        'target_incline_percent',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _targetHeartRateBpmMeta =
+      const VerificationMeta('targetHeartRateBpm');
+  @override
+  late final GeneratedColumn<int> targetHeartRateBpm = GeneratedColumn<int>(
+    'target_heart_rate_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    templateId,
+    phaseNumber,
+    phaseType,
+    durationMs,
+    distanceM,
+    targetSpeedKph,
+    targetInclinePercent,
+    targetHeartRateBpm,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cardio_guided_phases';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CardioGuidedPhase> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_templateIdMeta);
+    }
+    if (data.containsKey('phase_number')) {
+      context.handle(
+        _phaseNumberMeta,
+        phaseNumber.isAcceptableOrUnknown(
+          data['phase_number']!,
+          _phaseNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_phaseNumberMeta);
+    }
+    if (data.containsKey('phase_type')) {
+      context.handle(
+        _phaseTypeMeta,
+        phaseType.isAcceptableOrUnknown(data['phase_type']!, _phaseTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phaseTypeMeta);
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    }
+    if (data.containsKey('distance_m')) {
+      context.handle(
+        _distanceMMeta,
+        distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta),
+      );
+    }
+    if (data.containsKey('target_speed_kph')) {
+      context.handle(
+        _targetSpeedKphMeta,
+        targetSpeedKph.isAcceptableOrUnknown(
+          data['target_speed_kph']!,
+          _targetSpeedKphMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_incline_percent')) {
+      context.handle(
+        _targetInclinePercentMeta,
+        targetInclinePercent.isAcceptableOrUnknown(
+          data['target_incline_percent']!,
+          _targetInclinePercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_heart_rate_bpm')) {
+      context.handle(
+        _targetHeartRateBpmMeta,
+        targetHeartRateBpm.isAcceptableOrUnknown(
+          data['target_heart_rate_bpm']!,
+          _targetHeartRateBpmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CardioGuidedPhase map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CardioGuidedPhase(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_id'],
+      )!,
+      phaseNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}phase_number'],
+      )!,
+      phaseType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phase_type'],
+      )!,
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      ),
+      distanceM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_m'],
+      ),
+      targetSpeedKph: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_speed_kph'],
+      ),
+      targetInclinePercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_incline_percent'],
+      ),
+      targetHeartRateBpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_heart_rate_bpm'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $CardioGuidedPhasesTable createAlias(String alias) {
+    return $CardioGuidedPhasesTable(attachedDatabase, alias);
+  }
+}
+
+class CardioGuidedPhase extends DataClass
+    implements Insertable<CardioGuidedPhase> {
+  final String id;
+  final String templateId;
+  final int phaseNumber;
+  final String phaseType;
+  final int? durationMs;
+  final double? distanceM;
+  final double? targetSpeedKph;
+  final double? targetInclinePercent;
+  final int? targetHeartRateBpm;
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  const CardioGuidedPhase({
+    required this.id,
+    required this.templateId,
+    required this.phaseNumber,
+    required this.phaseType,
+    this.durationMs,
+    this.distanceM,
+    this.targetSpeedKph,
+    this.targetInclinePercent,
+    this.targetHeartRateBpm,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['template_id'] = Variable<String>(templateId);
+    map['phase_number'] = Variable<int>(phaseNumber);
+    map['phase_type'] = Variable<String>(phaseType);
+    if (!nullToAbsent || durationMs != null) {
+      map['duration_ms'] = Variable<int>(durationMs);
+    }
+    if (!nullToAbsent || distanceM != null) {
+      map['distance_m'] = Variable<double>(distanceM);
+    }
+    if (!nullToAbsent || targetSpeedKph != null) {
+      map['target_speed_kph'] = Variable<double>(targetSpeedKph);
+    }
+    if (!nullToAbsent || targetInclinePercent != null) {
+      map['target_incline_percent'] = Variable<double>(targetInclinePercent);
+    }
+    if (!nullToAbsent || targetHeartRateBpm != null) {
+      map['target_heart_rate_bpm'] = Variable<int>(targetHeartRateBpm);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    return map;
+  }
+
+  CardioGuidedPhasesCompanion toCompanion(bool nullToAbsent) {
+    return CardioGuidedPhasesCompanion(
+      id: Value(id),
+      templateId: Value(templateId),
+      phaseNumber: Value(phaseNumber),
+      phaseType: Value(phaseType),
+      durationMs: durationMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationMs),
+      distanceM: distanceM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distanceM),
+      targetSpeedKph: targetSpeedKph == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetSpeedKph),
+      targetInclinePercent: targetInclinePercent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetInclinePercent),
+      targetHeartRateBpm: targetHeartRateBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetHeartRateBpm),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory CardioGuidedPhase.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CardioGuidedPhase(
+      id: serializer.fromJson<String>(json['id']),
+      templateId: serializer.fromJson<String>(json['templateId']),
+      phaseNumber: serializer.fromJson<int>(json['phaseNumber']),
+      phaseType: serializer.fromJson<String>(json['phaseType']),
+      durationMs: serializer.fromJson<int?>(json['durationMs']),
+      distanceM: serializer.fromJson<double?>(json['distanceM']),
+      targetSpeedKph: serializer.fromJson<double?>(json['targetSpeedKph']),
+      targetInclinePercent: serializer.fromJson<double?>(
+        json['targetInclinePercent'],
+      ),
+      targetHeartRateBpm: serializer.fromJson<int?>(json['targetHeartRateBpm']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'templateId': serializer.toJson<String>(templateId),
+      'phaseNumber': serializer.toJson<int>(phaseNumber),
+      'phaseType': serializer.toJson<String>(phaseType),
+      'durationMs': serializer.toJson<int?>(durationMs),
+      'distanceM': serializer.toJson<double?>(distanceM),
+      'targetSpeedKph': serializer.toJson<double?>(targetSpeedKph),
+      'targetInclinePercent': serializer.toJson<double?>(targetInclinePercent),
+      'targetHeartRateBpm': serializer.toJson<int?>(targetHeartRateBpm),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+    };
+  }
+
+  CardioGuidedPhase copyWith({
+    String? id,
+    String? templateId,
+    int? phaseNumber,
+    String? phaseType,
+    Value<int?> durationMs = const Value.absent(),
+    Value<double?> distanceM = const Value.absent(),
+    Value<double?> targetSpeedKph = const Value.absent(),
+    Value<double?> targetInclinePercent = const Value.absent(),
+    Value<int?> targetHeartRateBpm = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+  }) => CardioGuidedPhase(
+    id: id ?? this.id,
+    templateId: templateId ?? this.templateId,
+    phaseNumber: phaseNumber ?? this.phaseNumber,
+    phaseType: phaseType ?? this.phaseType,
+    durationMs: durationMs.present ? durationMs.value : this.durationMs,
+    distanceM: distanceM.present ? distanceM.value : this.distanceM,
+    targetSpeedKph: targetSpeedKph.present
+        ? targetSpeedKph.value
+        : this.targetSpeedKph,
+    targetInclinePercent: targetInclinePercent.present
+        ? targetInclinePercent.value
+        : this.targetInclinePercent,
+    targetHeartRateBpm: targetHeartRateBpm.present
+        ? targetHeartRateBpm.value
+        : this.targetHeartRateBpm,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  CardioGuidedPhase copyWithCompanion(CardioGuidedPhasesCompanion data) {
+    return CardioGuidedPhase(
+      id: data.id.present ? data.id.value : this.id,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+      phaseNumber: data.phaseNumber.present
+          ? data.phaseNumber.value
+          : this.phaseNumber,
+      phaseType: data.phaseType.present ? data.phaseType.value : this.phaseType,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      distanceM: data.distanceM.present ? data.distanceM.value : this.distanceM,
+      targetSpeedKph: data.targetSpeedKph.present
+          ? data.targetSpeedKph.value
+          : this.targetSpeedKph,
+      targetInclinePercent: data.targetInclinePercent.present
+          ? data.targetInclinePercent.value
+          : this.targetInclinePercent,
+      targetHeartRateBpm: data.targetHeartRateBpm.present
+          ? data.targetHeartRateBpm.value
+          : this.targetHeartRateBpm,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardioGuidedPhase(')
+          ..write('id: $id, ')
+          ..write('templateId: $templateId, ')
+          ..write('phaseNumber: $phaseNumber, ')
+          ..write('phaseType: $phaseType, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('targetSpeedKph: $targetSpeedKph, ')
+          ..write('targetInclinePercent: $targetInclinePercent, ')
+          ..write('targetHeartRateBpm: $targetHeartRateBpm, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    templateId,
+    phaseNumber,
+    phaseType,
+    durationMs,
+    distanceM,
+    targetSpeedKph,
+    targetInclinePercent,
+    targetHeartRateBpm,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CardioGuidedPhase &&
+          other.id == this.id &&
+          other.templateId == this.templateId &&
+          other.phaseNumber == this.phaseNumber &&
+          other.phaseType == this.phaseType &&
+          other.durationMs == this.durationMs &&
+          other.distanceM == this.distanceM &&
+          other.targetSpeedKph == this.targetSpeedKph &&
+          other.targetInclinePercent == this.targetInclinePercent &&
+          other.targetHeartRateBpm == this.targetHeartRateBpm &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class CardioGuidedPhasesCompanion extends UpdateCompanion<CardioGuidedPhase> {
+  final Value<String> id;
+  final Value<String> templateId;
+  final Value<int> phaseNumber;
+  final Value<String> phaseType;
+  final Value<int?> durationMs;
+  final Value<double?> distanceM;
+  final Value<double?> targetSpeedKph;
+  final Value<double?> targetInclinePercent;
+  final Value<int?> targetHeartRateBpm;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rowid;
+  const CardioGuidedPhasesCompanion({
+    this.id = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.phaseNumber = const Value.absent(),
+    this.phaseType = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.targetSpeedKph = const Value.absent(),
+    this.targetInclinePercent = const Value.absent(),
+    this.targetHeartRateBpm = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CardioGuidedPhasesCompanion.insert({
+    this.id = const Value.absent(),
+    required String templateId,
+    required int phaseNumber,
+    required String phaseType,
+    this.durationMs = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.targetSpeedKph = const Value.absent(),
+    this.targetInclinePercent = const Value.absent(),
+    this.targetHeartRateBpm = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : templateId = Value(templateId),
+       phaseNumber = Value(phaseNumber),
+       phaseType = Value(phaseType),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CardioGuidedPhase> custom({
+    Expression<String>? id,
+    Expression<String>? templateId,
+    Expression<int>? phaseNumber,
+    Expression<String>? phaseType,
+    Expression<int>? durationMs,
+    Expression<double>? distanceM,
+    Expression<double>? targetSpeedKph,
+    Expression<double>? targetInclinePercent,
+    Expression<int>? targetHeartRateBpm,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (templateId != null) 'template_id': templateId,
+      if (phaseNumber != null) 'phase_number': phaseNumber,
+      if (phaseType != null) 'phase_type': phaseType,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (distanceM != null) 'distance_m': distanceM,
+      if (targetSpeedKph != null) 'target_speed_kph': targetSpeedKph,
+      if (targetInclinePercent != null)
+        'target_incline_percent': targetInclinePercent,
+      if (targetHeartRateBpm != null)
+        'target_heart_rate_bpm': targetHeartRateBpm,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CardioGuidedPhasesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? templateId,
+    Value<int>? phaseNumber,
+    Value<String>? phaseType,
+    Value<int?>? durationMs,
+    Value<double?>? distanceM,
+    Value<double?>? targetSpeedKph,
+    Value<double?>? targetInclinePercent,
+    Value<int?>? targetHeartRateBpm,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return CardioGuidedPhasesCompanion(
+      id: id ?? this.id,
+      templateId: templateId ?? this.templateId,
+      phaseNumber: phaseNumber ?? this.phaseNumber,
+      phaseType: phaseType ?? this.phaseType,
+      durationMs: durationMs ?? this.durationMs,
+      distanceM: distanceM ?? this.distanceM,
+      targetSpeedKph: targetSpeedKph ?? this.targetSpeedKph,
+      targetInclinePercent: targetInclinePercent ?? this.targetInclinePercent,
+      targetHeartRateBpm: targetHeartRateBpm ?? this.targetHeartRateBpm,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (phaseNumber.present) {
+      map['phase_number'] = Variable<int>(phaseNumber.value);
+    }
+    if (phaseType.present) {
+      map['phase_type'] = Variable<String>(phaseType.value);
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (distanceM.present) {
+      map['distance_m'] = Variable<double>(distanceM.value);
+    }
+    if (targetSpeedKph.present) {
+      map['target_speed_kph'] = Variable<double>(targetSpeedKph.value);
+    }
+    if (targetInclinePercent.present) {
+      map['target_incline_percent'] = Variable<double>(
+        targetInclinePercent.value,
+      );
+    }
+    if (targetHeartRateBpm.present) {
+      map['target_heart_rate_bpm'] = Variable<int>(targetHeartRateBpm.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardioGuidedPhasesCompanion(')
+          ..write('id: $id, ')
+          ..write('templateId: $templateId, ')
+          ..write('phaseNumber: $phaseNumber, ')
+          ..write('phaseType: $phaseType, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('targetSpeedKph: $targetSpeedKph, ')
+          ..write('targetInclinePercent: $targetInclinePercent, ')
+          ..write('targetHeartRateBpm: $targetHeartRateBpm, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -15985,6 +18712,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BodyMeasurementsTable bodyMeasurements = $BodyMeasurementsTable(
     this,
   );
+  late final $TimerPresetsTable timerPresets = $TimerPresetsTable(this);
+  late final $TimerRunsTable timerRuns = $TimerRunsTable(this);
+  late final $CardioGuidedTemplatesTable cardioGuidedTemplates =
+      $CardioGuidedTemplatesTable(this);
+  late final $CardioGuidedPhasesTable cardioGuidedPhases =
+      $CardioGuidedPhasesTable(this);
   late final ProfileDao profileDao = ProfileDao(this as AppDatabase);
   late final ExerciseLibraryDao exerciseLibraryDao = ExerciseLibraryDao(
     this as AppDatabase,
@@ -15992,6 +18725,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final ProgramDao programDao = ProgramDao(this as AppDatabase);
   late final WorkoutDao workoutDao = WorkoutDao(this as AppDatabase);
   late final ProgressDao progressDao = ProgressDao(this as AppDatabase);
+  late final CardioDao cardioDao = CardioDao(this as AppDatabase);
+  late final TimerDao timerDao = TimerDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -16023,6 +18758,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     restPeriods,
     personalRecords,
     bodyMeasurements,
+    timerPresets,
+    timerRuns,
+    cardioGuidedTemplates,
+    cardioGuidedPhases,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -16207,6 +18946,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('personal_records', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'timer_presets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('timer_runs', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'workout_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('timer_runs', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cardio_guided_templates',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cardio_guided_phases', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -16405,6 +19165,73 @@ final class $$AppProfilesTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _bodyMeasurementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TimerPresetsTable, List<TimerPreset>>
+  _timerPresetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.timerPresets,
+    aliasName: $_aliasNameGenerator(
+      db.appProfiles.id,
+      db.timerPresets.profileId,
+    ),
+  );
+
+  $$TimerPresetsTableProcessedTableManager get timerPresetsRefs {
+    final manager = $$TimerPresetsTableTableManager(
+      $_db,
+      $_db.timerPresets,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_timerPresetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TimerRunsTable, List<TimerRun>>
+  _timerRunsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.timerRuns,
+    aliasName: $_aliasNameGenerator(db.appProfiles.id, db.timerRuns.profileId),
+  );
+
+  $$TimerRunsTableProcessedTableManager get timerRunsRefs {
+    final manager = $$TimerRunsTableTableManager(
+      $_db,
+      $_db.timerRuns,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_timerRunsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CardioGuidedTemplatesTable,
+    List<CardioGuidedTemplate>
+  >
+  _cardioGuidedTemplatesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cardioGuidedTemplates,
+        aliasName: $_aliasNameGenerator(
+          db.appProfiles.id,
+          db.cardioGuidedTemplates.profileId,
+        ),
+      );
+
+  $$CardioGuidedTemplatesTableProcessedTableManager
+  get cardioGuidedTemplatesRefs {
+    final manager = $$CardioGuidedTemplatesTableTableManager(
+      $_db,
+      $_db.cardioGuidedTemplates,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cardioGuidedTemplatesRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -16644,6 +19471,82 @@ class $$AppProfilesTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> timerPresetsRefs(
+    Expression<bool> Function($$TimerPresetsTableFilterComposer f) f,
+  ) {
+    final $$TimerPresetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerPresets,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerPresetsTableFilterComposer(
+            $db: $db,
+            $table: $db.timerPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> timerRunsRefs(
+    Expression<bool> Function($$TimerRunsTableFilterComposer f) f,
+  ) {
+    final $$TimerRunsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerRuns,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerRunsTableFilterComposer(
+            $db: $db,
+            $table: $db.timerRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> cardioGuidedTemplatesRefs(
+    Expression<bool> Function($$CardioGuidedTemplatesTableFilterComposer f) f,
+  ) {
+    final $$CardioGuidedTemplatesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cardioGuidedTemplates,
+          getReferencedColumn: (t) => t.profileId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CardioGuidedTemplatesTableFilterComposer(
+                $db: $db,
+                $table: $db.cardioGuidedTemplates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -16933,6 +19836,82 @@ class $$AppProfilesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> timerPresetsRefs<T extends Object>(
+    Expression<T> Function($$TimerPresetsTableAnnotationComposer a) f,
+  ) {
+    final $$TimerPresetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerPresets,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerPresetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.timerPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> timerRunsRefs<T extends Object>(
+    Expression<T> Function($$TimerRunsTableAnnotationComposer a) f,
+  ) {
+    final $$TimerRunsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerRuns,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerRunsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.timerRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> cardioGuidedTemplatesRefs<T extends Object>(
+    Expression<T> Function($$CardioGuidedTemplatesTableAnnotationComposer a) f,
+  ) {
+    final $$CardioGuidedTemplatesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cardioGuidedTemplates,
+          getReferencedColumn: (t) => t.profileId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CardioGuidedTemplatesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cardioGuidedTemplates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$AppProfilesTableTableManager
@@ -16956,6 +19935,9 @@ class $$AppProfilesTableTableManager
             bool workoutSessionsRefs,
             bool personalRecordsRefs,
             bool bodyMeasurementsRefs,
+            bool timerPresetsRefs,
+            bool timerRunsRefs,
+            bool cardioGuidedTemplatesRefs,
           })
         > {
   $$AppProfilesTableTableManager(_$AppDatabase db, $AppProfilesTable table)
@@ -17038,6 +20020,9 @@ class $$AppProfilesTableTableManager
                 workoutSessionsRefs = false,
                 personalRecordsRefs = false,
                 bodyMeasurementsRefs = false,
+                timerPresetsRefs = false,
+                timerRunsRefs = false,
+                cardioGuidedTemplatesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -17049,6 +20034,9 @@ class $$AppProfilesTableTableManager
                     if (workoutSessionsRefs) db.workoutSessions,
                     if (personalRecordsRefs) db.personalRecords,
                     if (bodyMeasurementsRefs) db.bodyMeasurements,
+                    if (timerPresetsRefs) db.timerPresets,
+                    if (timerRunsRefs) db.timerRuns,
+                    if (cardioGuidedTemplatesRefs) db.cardioGuidedTemplates,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -17200,6 +20188,69 @@ class $$AppProfilesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (timerPresetsRefs)
+                        await $_getPrefetchedData<
+                          AppProfile,
+                          $AppProfilesTable,
+                          TimerPreset
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppProfilesTableReferences
+                              ._timerPresetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AppProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timerPresetsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.profileId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (timerRunsRefs)
+                        await $_getPrefetchedData<
+                          AppProfile,
+                          $AppProfilesTable,
+                          TimerRun
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppProfilesTableReferences
+                              ._timerRunsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AppProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timerRunsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.profileId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (cardioGuidedTemplatesRefs)
+                        await $_getPrefetchedData<
+                          AppProfile,
+                          $AppProfilesTable,
+                          CardioGuidedTemplate
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AppProfilesTableReferences
+                              ._cardioGuidedTemplatesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AppProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cardioGuidedTemplatesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.profileId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -17228,6 +20279,9 @@ typedef $$AppProfilesTableProcessedTableManager =
         bool workoutSessionsRefs,
         bool personalRecordsRefs,
         bool bodyMeasurementsRefs,
+        bool timerPresetsRefs,
+        bool timerRunsRefs,
+        bool cardioGuidedTemplatesRefs,
       })
     >;
 typedef $$PersonalTrainingGoalsTableCreateCompanionBuilder =
@@ -27148,6 +30202,26 @@ final class $$WorkoutSessionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$TimerRunsTable, List<TimerRun>>
+  _timerRunsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.timerRuns,
+    aliasName: $_aliasNameGenerator(
+      db.workoutSessions.id,
+      db.timerRuns.workoutSessionId,
+    ),
+  );
+
+  $$TimerRunsTableProcessedTableManager get timerRunsRefs {
+    final manager = $$TimerRunsTableTableManager($_db, $_db.timerRuns).filter(
+      (f) => f.workoutSessionId.id.sqlEquals($_itemColumn<String>('id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_timerRunsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$WorkoutSessionsTableFilterComposer
@@ -27368,6 +30442,31 @@ class $$WorkoutSessionsTableFilterComposer
           }) => $$PersonalRecordsTableFilterComposer(
             $db: $db,
             $table: $db.personalRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> timerRunsRefs(
+    Expression<bool> Function($$TimerRunsTableFilterComposer f) f,
+  ) {
+    final $$TimerRunsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerRuns,
+      getReferencedColumn: (t) => t.workoutSessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerRunsTableFilterComposer(
+            $db: $db,
+            $table: $db.timerRuns,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -27741,6 +30840,31 @@ class $$WorkoutSessionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> timerRunsRefs<T extends Object>(
+    Expression<T> Function($$TimerRunsTableAnnotationComposer a) f,
+  ) {
+    final $$TimerRunsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerRuns,
+      getReferencedColumn: (t) => t.workoutSessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerRunsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.timerRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$WorkoutSessionsTableTableManager
@@ -27764,6 +30888,7 @@ class $$WorkoutSessionsTableTableManager
             bool sessionExerciseGroupsRefs,
             bool sessionExercisesRefs,
             bool personalRecordsRefs,
+            bool timerRunsRefs,
           })
         > {
   $$WorkoutSessionsTableTableManager(
@@ -27864,6 +30989,7 @@ class $$WorkoutSessionsTableTableManager
                 sessionExerciseGroupsRefs = false,
                 sessionExercisesRefs = false,
                 personalRecordsRefs = false,
+                timerRunsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -27871,6 +30997,7 @@ class $$WorkoutSessionsTableTableManager
                     if (sessionExerciseGroupsRefs) db.sessionExerciseGroups,
                     if (sessionExercisesRefs) db.sessionExercises,
                     if (personalRecordsRefs) db.personalRecords,
+                    if (timerRunsRefs) db.timerRuns,
                   ],
                   addJoins:
                       <
@@ -28016,6 +31143,27 @@ class $$WorkoutSessionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (timerRunsRefs)
+                        await $_getPrefetchedData<
+                          WorkoutSession,
+                          $WorkoutSessionsTable,
+                          TimerRun
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WorkoutSessionsTableReferences
+                              ._timerRunsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WorkoutSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timerRunsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.workoutSessionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -28044,6 +31192,7 @@ typedef $$WorkoutSessionsTableProcessedTableManager =
         bool sessionExerciseGroupsRefs,
         bool sessionExercisesRefs,
         bool personalRecordsRefs,
+        bool timerRunsRefs,
       })
     >;
 typedef $$SessionExerciseGroupsTableCreateCompanionBuilder =
@@ -32343,6 +35492,2190 @@ typedef $$BodyMeasurementsTableProcessedTableManager =
       BodyMeasurement,
       PrefetchHooks Function({bool profileId})
     >;
+typedef $$TimerPresetsTableCreateCompanionBuilder =
+    TimerPresetsCompanion Function({
+      Value<String> id,
+      required String profileId,
+      required String name,
+      required String timerType,
+      required String configurationJson,
+      required int configurationVersion,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TimerPresetsTableUpdateCompanionBuilder =
+    TimerPresetsCompanion Function({
+      Value<String> id,
+      Value<String> profileId,
+      Value<String> name,
+      Value<String> timerType,
+      Value<String> configurationJson,
+      Value<int> configurationVersion,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$TimerPresetsTableReferences
+    extends BaseReferences<_$AppDatabase, $TimerPresetsTable, TimerPreset> {
+  $$TimerPresetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.appProfiles.createAlias(
+        $_aliasNameGenerator(db.timerPresets.profileId, db.appProfiles.id),
+      );
+
+  $$AppProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager = $$AppProfilesTableTableManager(
+      $_db,
+      $_db.appProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$TimerRunsTable, List<TimerRun>>
+  _timerRunsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.timerRuns,
+    aliasName: $_aliasNameGenerator(db.timerPresets.id, db.timerRuns.presetId),
+  );
+
+  $$TimerRunsTableProcessedTableManager get timerRunsRefs {
+    final manager = $$TimerRunsTableTableManager(
+      $_db,
+      $_db.timerRuns,
+    ).filter((f) => f.presetId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_timerRunsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TimerPresetsTableFilterComposer
+    extends Composer<_$AppDatabase, $TimerPresetsTable> {
+  $$TimerPresetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timerType => $composableBuilder(
+    column: $table.timerType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configurationJson => $composableBuilder(
+    column: $table.configurationJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AppProfilesTableFilterComposer get profileId {
+    final $$AppProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> timerRunsRefs(
+    Expression<bool> Function($$TimerRunsTableFilterComposer f) f,
+  ) {
+    final $$TimerRunsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerRuns,
+      getReferencedColumn: (t) => t.presetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerRunsTableFilterComposer(
+            $db: $db,
+            $table: $db.timerRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TimerPresetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TimerPresetsTable> {
+  $$TimerPresetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timerType => $composableBuilder(
+    column: $table.timerType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configurationJson => $composableBuilder(
+    column: $table.configurationJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AppProfilesTableOrderingComposer get profileId {
+    final $$AppProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TimerPresetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TimerPresetsTable> {
+  $$TimerPresetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get timerType =>
+      $composableBuilder(column: $table.timerType, builder: (column) => column);
+
+  GeneratedColumn<String> get configurationJson => $composableBuilder(
+    column: $table.configurationJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$AppProfilesTableAnnotationComposer get profileId {
+    final $$AppProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> timerRunsRefs<T extends Object>(
+    Expression<T> Function($$TimerRunsTableAnnotationComposer a) f,
+  ) {
+    final $$TimerRunsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.timerRuns,
+      getReferencedColumn: (t) => t.presetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerRunsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.timerRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TimerPresetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TimerPresetsTable,
+          TimerPreset,
+          $$TimerPresetsTableFilterComposer,
+          $$TimerPresetsTableOrderingComposer,
+          $$TimerPresetsTableAnnotationComposer,
+          $$TimerPresetsTableCreateCompanionBuilder,
+          $$TimerPresetsTableUpdateCompanionBuilder,
+          (TimerPreset, $$TimerPresetsTableReferences),
+          TimerPreset,
+          PrefetchHooks Function({bool profileId, bool timerRunsRefs})
+        > {
+  $$TimerPresetsTableTableManager(_$AppDatabase db, $TimerPresetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TimerPresetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TimerPresetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TimerPresetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> timerType = const Value.absent(),
+                Value<String> configurationJson = const Value.absent(),
+                Value<int> configurationVersion = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimerPresetsCompanion(
+                id: id,
+                profileId: profileId,
+                name: name,
+                timerType: timerType,
+                configurationJson: configurationJson,
+                configurationVersion: configurationVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String profileId,
+                required String name,
+                required String timerType,
+                required String configurationJson,
+                required int configurationVersion,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimerPresetsCompanion.insert(
+                id: id,
+                profileId: profileId,
+                name: name,
+                timerType: timerType,
+                configurationJson: configurationJson,
+                configurationVersion: configurationVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$TimerPresetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({profileId = false, timerRunsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (timerRunsRefs) db.timerRuns],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (profileId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.profileId,
+                                referencedTable: $$TimerPresetsTableReferences
+                                    ._profileIdTable(db),
+                                referencedColumn: $$TimerPresetsTableReferences
+                                    ._profileIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (timerRunsRefs)
+                    await $_getPrefetchedData<
+                      TimerPreset,
+                      $TimerPresetsTable,
+                      TimerRun
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TimerPresetsTableReferences
+                          ._timerRunsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TimerPresetsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).timerRunsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.presetId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TimerPresetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TimerPresetsTable,
+      TimerPreset,
+      $$TimerPresetsTableFilterComposer,
+      $$TimerPresetsTableOrderingComposer,
+      $$TimerPresetsTableAnnotationComposer,
+      $$TimerPresetsTableCreateCompanionBuilder,
+      $$TimerPresetsTableUpdateCompanionBuilder,
+      (TimerPreset, $$TimerPresetsTableReferences),
+      TimerPreset,
+      PrefetchHooks Function({bool profileId, bool timerRunsRefs})
+    >;
+typedef $$TimerRunsTableCreateCompanionBuilder =
+    TimerRunsCompanion Function({
+      Value<String> id,
+      required String profileId,
+      Value<String?> presetId,
+      Value<String?> workoutSessionId,
+      required String timerType,
+      required int startedAt,
+      Value<int?> endedAt,
+      Value<int> elapsedMs,
+      required String configurationJson,
+      required int configurationVersion,
+      required String status,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TimerRunsTableUpdateCompanionBuilder =
+    TimerRunsCompanion Function({
+      Value<String> id,
+      Value<String> profileId,
+      Value<String?> presetId,
+      Value<String?> workoutSessionId,
+      Value<String> timerType,
+      Value<int> startedAt,
+      Value<int?> endedAt,
+      Value<int> elapsedMs,
+      Value<String> configurationJson,
+      Value<int> configurationVersion,
+      Value<String> status,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$TimerRunsTableReferences
+    extends BaseReferences<_$AppDatabase, $TimerRunsTable, TimerRun> {
+  $$TimerRunsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AppProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.appProfiles.createAlias(
+        $_aliasNameGenerator(db.timerRuns.profileId, db.appProfiles.id),
+      );
+
+  $$AppProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager = $$AppProfilesTableTableManager(
+      $_db,
+      $_db.appProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TimerPresetsTable _presetIdTable(_$AppDatabase db) =>
+      db.timerPresets.createAlias(
+        $_aliasNameGenerator(db.timerRuns.presetId, db.timerPresets.id),
+      );
+
+  $$TimerPresetsTableProcessedTableManager? get presetId {
+    final $_column = $_itemColumn<String>('preset_id');
+    if ($_column == null) return null;
+    final manager = $$TimerPresetsTableTableManager(
+      $_db,
+      $_db.timerPresets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_presetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $WorkoutSessionsTable _workoutSessionIdTable(_$AppDatabase db) =>
+      db.workoutSessions.createAlias(
+        $_aliasNameGenerator(
+          db.timerRuns.workoutSessionId,
+          db.workoutSessions.id,
+        ),
+      );
+
+  $$WorkoutSessionsTableProcessedTableManager? get workoutSessionId {
+    final $_column = $_itemColumn<String>('workout_session_id');
+    if ($_column == null) return null;
+    final manager = $$WorkoutSessionsTableTableManager(
+      $_db,
+      $_db.workoutSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_workoutSessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TimerRunsTableFilterComposer
+    extends Composer<_$AppDatabase, $TimerRunsTable> {
+  $$TimerRunsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timerType => $composableBuilder(
+    column: $table.timerType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get elapsedMs => $composableBuilder(
+    column: $table.elapsedMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configurationJson => $composableBuilder(
+    column: $table.configurationJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AppProfilesTableFilterComposer get profileId {
+    final $$AppProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TimerPresetsTableFilterComposer get presetId {
+    final $$TimerPresetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.presetId,
+      referencedTable: $db.timerPresets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerPresetsTableFilterComposer(
+            $db: $db,
+            $table: $db.timerPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$WorkoutSessionsTableFilterComposer get workoutSessionId {
+    final $$WorkoutSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workoutSessionId,
+      referencedTable: $db.workoutSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.workoutSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TimerRunsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TimerRunsTable> {
+  $$TimerRunsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timerType => $composableBuilder(
+    column: $table.timerType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get elapsedMs => $composableBuilder(
+    column: $table.elapsedMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configurationJson => $composableBuilder(
+    column: $table.configurationJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AppProfilesTableOrderingComposer get profileId {
+    final $$AppProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TimerPresetsTableOrderingComposer get presetId {
+    final $$TimerPresetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.presetId,
+      referencedTable: $db.timerPresets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerPresetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.timerPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$WorkoutSessionsTableOrderingComposer get workoutSessionId {
+    final $$WorkoutSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workoutSessionId,
+      referencedTable: $db.workoutSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.workoutSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TimerRunsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TimerRunsTable> {
+  $$TimerRunsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get timerType =>
+      $composableBuilder(column: $table.timerType, builder: (column) => column);
+
+  GeneratedColumn<int> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get elapsedMs =>
+      $composableBuilder(column: $table.elapsedMs, builder: (column) => column);
+
+  GeneratedColumn<String> get configurationJson => $composableBuilder(
+    column: $table.configurationJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$AppProfilesTableAnnotationComposer get profileId {
+    final $$AppProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TimerPresetsTableAnnotationComposer get presetId {
+    final $$TimerPresetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.presetId,
+      referencedTable: $db.timerPresets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimerPresetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.timerPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$WorkoutSessionsTableAnnotationComposer get workoutSessionId {
+    final $$WorkoutSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.workoutSessionId,
+      referencedTable: $db.workoutSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WorkoutSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workoutSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TimerRunsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TimerRunsTable,
+          TimerRun,
+          $$TimerRunsTableFilterComposer,
+          $$TimerRunsTableOrderingComposer,
+          $$TimerRunsTableAnnotationComposer,
+          $$TimerRunsTableCreateCompanionBuilder,
+          $$TimerRunsTableUpdateCompanionBuilder,
+          (TimerRun, $$TimerRunsTableReferences),
+          TimerRun,
+          PrefetchHooks Function({
+            bool profileId,
+            bool presetId,
+            bool workoutSessionId,
+          })
+        > {
+  $$TimerRunsTableTableManager(_$AppDatabase db, $TimerRunsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TimerRunsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TimerRunsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TimerRunsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
+                Value<String?> presetId = const Value.absent(),
+                Value<String?> workoutSessionId = const Value.absent(),
+                Value<String> timerType = const Value.absent(),
+                Value<int> startedAt = const Value.absent(),
+                Value<int?> endedAt = const Value.absent(),
+                Value<int> elapsedMs = const Value.absent(),
+                Value<String> configurationJson = const Value.absent(),
+                Value<int> configurationVersion = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimerRunsCompanion(
+                id: id,
+                profileId: profileId,
+                presetId: presetId,
+                workoutSessionId: workoutSessionId,
+                timerType: timerType,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                elapsedMs: elapsedMs,
+                configurationJson: configurationJson,
+                configurationVersion: configurationVersion,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String profileId,
+                Value<String?> presetId = const Value.absent(),
+                Value<String?> workoutSessionId = const Value.absent(),
+                required String timerType,
+                required int startedAt,
+                Value<int?> endedAt = const Value.absent(),
+                Value<int> elapsedMs = const Value.absent(),
+                required String configurationJson,
+                required int configurationVersion,
+                required String status,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TimerRunsCompanion.insert(
+                id: id,
+                profileId: profileId,
+                presetId: presetId,
+                workoutSessionId: workoutSessionId,
+                timerType: timerType,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                elapsedMs: elapsedMs,
+                configurationJson: configurationJson,
+                configurationVersion: configurationVersion,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$TimerRunsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                profileId = false,
+                presetId = false,
+                workoutSessionId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (profileId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.profileId,
+                                    referencedTable: $$TimerRunsTableReferences
+                                        ._profileIdTable(db),
+                                    referencedColumn: $$TimerRunsTableReferences
+                                        ._profileIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (presetId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.presetId,
+                                    referencedTable: $$TimerRunsTableReferences
+                                        ._presetIdTable(db),
+                                    referencedColumn: $$TimerRunsTableReferences
+                                        ._presetIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (workoutSessionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.workoutSessionId,
+                                    referencedTable: $$TimerRunsTableReferences
+                                        ._workoutSessionIdTable(db),
+                                    referencedColumn: $$TimerRunsTableReferences
+                                        ._workoutSessionIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TimerRunsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TimerRunsTable,
+      TimerRun,
+      $$TimerRunsTableFilterComposer,
+      $$TimerRunsTableOrderingComposer,
+      $$TimerRunsTableAnnotationComposer,
+      $$TimerRunsTableCreateCompanionBuilder,
+      $$TimerRunsTableUpdateCompanionBuilder,
+      (TimerRun, $$TimerRunsTableReferences),
+      TimerRun,
+      PrefetchHooks Function({
+        bool profileId,
+        bool presetId,
+        bool workoutSessionId,
+      })
+    >;
+typedef $$CardioGuidedTemplatesTableCreateCompanionBuilder =
+    CardioGuidedTemplatesCompanion Function({
+      Value<String> id,
+      required String profileId,
+      required String name,
+      required String activityType,
+      Value<String?> description,
+      required int configurationVersion,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$CardioGuidedTemplatesTableUpdateCompanionBuilder =
+    CardioGuidedTemplatesCompanion Function({
+      Value<String> id,
+      Value<String> profileId,
+      Value<String> name,
+      Value<String> activityType,
+      Value<String?> description,
+      Value<int> configurationVersion,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$CardioGuidedTemplatesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CardioGuidedTemplatesTable,
+          CardioGuidedTemplate
+        > {
+  $$CardioGuidedTemplatesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AppProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.appProfiles.createAlias(
+        $_aliasNameGenerator(
+          db.cardioGuidedTemplates.profileId,
+          db.appProfiles.id,
+        ),
+      );
+
+  $$AppProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager = $$AppProfilesTableTableManager(
+      $_db,
+      $_db.appProfiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CardioGuidedPhasesTable, List<CardioGuidedPhase>>
+  _cardioGuidedPhasesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cardioGuidedPhases,
+        aliasName: $_aliasNameGenerator(
+          db.cardioGuidedTemplates.id,
+          db.cardioGuidedPhases.templateId,
+        ),
+      );
+
+  $$CardioGuidedPhasesTableProcessedTableManager get cardioGuidedPhasesRefs {
+    final manager = $$CardioGuidedPhasesTableTableManager(
+      $_db,
+      $_db.cardioGuidedPhases,
+    ).filter((f) => f.templateId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cardioGuidedPhasesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CardioGuidedTemplatesTableFilterComposer
+    extends Composer<_$AppDatabase, $CardioGuidedTemplatesTable> {
+  $$CardioGuidedTemplatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AppProfilesTableFilterComposer get profileId {
+    final $$AppProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> cardioGuidedPhasesRefs(
+    Expression<bool> Function($$CardioGuidedPhasesTableFilterComposer f) f,
+  ) {
+    final $$CardioGuidedPhasesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cardioGuidedPhases,
+      getReferencedColumn: (t) => t.templateId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CardioGuidedPhasesTableFilterComposer(
+            $db: $db,
+            $table: $db.cardioGuidedPhases,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CardioGuidedTemplatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CardioGuidedTemplatesTable> {
+  $$CardioGuidedTemplatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AppProfilesTableOrderingComposer get profileId {
+    final $$AppProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CardioGuidedTemplatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CardioGuidedTemplatesTable> {
+  $$CardioGuidedTemplatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get activityType => $composableBuilder(
+    column: $table.activityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get configurationVersion => $composableBuilder(
+    column: $table.configurationVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$AppProfilesTableAnnotationComposer get profileId {
+    final $$AppProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.appProfiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> cardioGuidedPhasesRefs<T extends Object>(
+    Expression<T> Function($$CardioGuidedPhasesTableAnnotationComposer a) f,
+  ) {
+    final $$CardioGuidedPhasesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cardioGuidedPhases,
+          getReferencedColumn: (t) => t.templateId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CardioGuidedPhasesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cardioGuidedPhases,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CardioGuidedTemplatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CardioGuidedTemplatesTable,
+          CardioGuidedTemplate,
+          $$CardioGuidedTemplatesTableFilterComposer,
+          $$CardioGuidedTemplatesTableOrderingComposer,
+          $$CardioGuidedTemplatesTableAnnotationComposer,
+          $$CardioGuidedTemplatesTableCreateCompanionBuilder,
+          $$CardioGuidedTemplatesTableUpdateCompanionBuilder,
+          (CardioGuidedTemplate, $$CardioGuidedTemplatesTableReferences),
+          CardioGuidedTemplate,
+          PrefetchHooks Function({bool profileId, bool cardioGuidedPhasesRefs})
+        > {
+  $$CardioGuidedTemplatesTableTableManager(
+    _$AppDatabase db,
+    $CardioGuidedTemplatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CardioGuidedTemplatesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CardioGuidedTemplatesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CardioGuidedTemplatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> activityType = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<int> configurationVersion = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardioGuidedTemplatesCompanion(
+                id: id,
+                profileId: profileId,
+                name: name,
+                activityType: activityType,
+                description: description,
+                configurationVersion: configurationVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String profileId,
+                required String name,
+                required String activityType,
+                Value<String?> description = const Value.absent(),
+                required int configurationVersion,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardioGuidedTemplatesCompanion.insert(
+                id: id,
+                profileId: profileId,
+                name: name,
+                activityType: activityType,
+                description: description,
+                configurationVersion: configurationVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CardioGuidedTemplatesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({profileId = false, cardioGuidedPhasesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (cardioGuidedPhasesRefs) db.cardioGuidedPhases,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (profileId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.profileId,
+                                    referencedTable:
+                                        $$CardioGuidedTemplatesTableReferences
+                                            ._profileIdTable(db),
+                                    referencedColumn:
+                                        $$CardioGuidedTemplatesTableReferences
+                                            ._profileIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (cardioGuidedPhasesRefs)
+                        await $_getPrefetchedData<
+                          CardioGuidedTemplate,
+                          $CardioGuidedTemplatesTable,
+                          CardioGuidedPhase
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$CardioGuidedTemplatesTableReferences
+                                  ._cardioGuidedPhasesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CardioGuidedTemplatesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cardioGuidedPhasesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.templateId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CardioGuidedTemplatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CardioGuidedTemplatesTable,
+      CardioGuidedTemplate,
+      $$CardioGuidedTemplatesTableFilterComposer,
+      $$CardioGuidedTemplatesTableOrderingComposer,
+      $$CardioGuidedTemplatesTableAnnotationComposer,
+      $$CardioGuidedTemplatesTableCreateCompanionBuilder,
+      $$CardioGuidedTemplatesTableUpdateCompanionBuilder,
+      (CardioGuidedTemplate, $$CardioGuidedTemplatesTableReferences),
+      CardioGuidedTemplate,
+      PrefetchHooks Function({bool profileId, bool cardioGuidedPhasesRefs})
+    >;
+typedef $$CardioGuidedPhasesTableCreateCompanionBuilder =
+    CardioGuidedPhasesCompanion Function({
+      Value<String> id,
+      required String templateId,
+      required int phaseNumber,
+      required String phaseType,
+      Value<int?> durationMs,
+      Value<double?> distanceM,
+      Value<double?> targetSpeedKph,
+      Value<double?> targetInclinePercent,
+      Value<int?> targetHeartRateBpm,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$CardioGuidedPhasesTableUpdateCompanionBuilder =
+    CardioGuidedPhasesCompanion Function({
+      Value<String> id,
+      Value<String> templateId,
+      Value<int> phaseNumber,
+      Value<String> phaseType,
+      Value<int?> durationMs,
+      Value<double?> distanceM,
+      Value<double?> targetSpeedKph,
+      Value<double?> targetInclinePercent,
+      Value<int?> targetHeartRateBpm,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$CardioGuidedPhasesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CardioGuidedPhasesTable,
+          CardioGuidedPhase
+        > {
+  $$CardioGuidedPhasesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CardioGuidedTemplatesTable _templateIdTable(_$AppDatabase db) =>
+      db.cardioGuidedTemplates.createAlias(
+        $_aliasNameGenerator(
+          db.cardioGuidedPhases.templateId,
+          db.cardioGuidedTemplates.id,
+        ),
+      );
+
+  $$CardioGuidedTemplatesTableProcessedTableManager get templateId {
+    final $_column = $_itemColumn<String>('template_id')!;
+
+    final manager = $$CardioGuidedTemplatesTableTableManager(
+      $_db,
+      $_db.cardioGuidedTemplates,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_templateIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CardioGuidedPhasesTableFilterComposer
+    extends Composer<_$AppDatabase, $CardioGuidedPhasesTable> {
+  $$CardioGuidedPhasesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get phaseNumber => $composableBuilder(
+    column: $table.phaseNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phaseType => $composableBuilder(
+    column: $table.phaseType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetSpeedKph => $composableBuilder(
+    column: $table.targetSpeedKph,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetInclinePercent => $composableBuilder(
+    column: $table.targetInclinePercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetHeartRateBpm => $composableBuilder(
+    column: $table.targetHeartRateBpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CardioGuidedTemplatesTableFilterComposer get templateId {
+    final $$CardioGuidedTemplatesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.templateId,
+          referencedTable: $db.cardioGuidedTemplates,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CardioGuidedTemplatesTableFilterComposer(
+                $db: $db,
+                $table: $db.cardioGuidedTemplates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CardioGuidedPhasesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CardioGuidedPhasesTable> {
+  $$CardioGuidedPhasesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get phaseNumber => $composableBuilder(
+    column: $table.phaseNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phaseType => $composableBuilder(
+    column: $table.phaseType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetSpeedKph => $composableBuilder(
+    column: $table.targetSpeedKph,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetInclinePercent => $composableBuilder(
+    column: $table.targetInclinePercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetHeartRateBpm => $composableBuilder(
+    column: $table.targetHeartRateBpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CardioGuidedTemplatesTableOrderingComposer get templateId {
+    final $$CardioGuidedTemplatesTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.templateId,
+          referencedTable: $db.cardioGuidedTemplates,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CardioGuidedTemplatesTableOrderingComposer(
+                $db: $db,
+                $table: $db.cardioGuidedTemplates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CardioGuidedPhasesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CardioGuidedPhasesTable> {
+  $$CardioGuidedPhasesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get phaseNumber => $composableBuilder(
+    column: $table.phaseNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get phaseType =>
+      $composableBuilder(column: $table.phaseType, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get distanceM =>
+      $composableBuilder(column: $table.distanceM, builder: (column) => column);
+
+  GeneratedColumn<double> get targetSpeedKph => $composableBuilder(
+    column: $table.targetSpeedKph,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get targetInclinePercent => $composableBuilder(
+    column: $table.targetInclinePercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get targetHeartRateBpm => $composableBuilder(
+    column: $table.targetHeartRateBpm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$CardioGuidedTemplatesTableAnnotationComposer get templateId {
+    final $$CardioGuidedTemplatesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.templateId,
+          referencedTable: $db.cardioGuidedTemplates,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CardioGuidedTemplatesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cardioGuidedTemplates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CardioGuidedPhasesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CardioGuidedPhasesTable,
+          CardioGuidedPhase,
+          $$CardioGuidedPhasesTableFilterComposer,
+          $$CardioGuidedPhasesTableOrderingComposer,
+          $$CardioGuidedPhasesTableAnnotationComposer,
+          $$CardioGuidedPhasesTableCreateCompanionBuilder,
+          $$CardioGuidedPhasesTableUpdateCompanionBuilder,
+          (CardioGuidedPhase, $$CardioGuidedPhasesTableReferences),
+          CardioGuidedPhase,
+          PrefetchHooks Function({bool templateId})
+        > {
+  $$CardioGuidedPhasesTableTableManager(
+    _$AppDatabase db,
+    $CardioGuidedPhasesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CardioGuidedPhasesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CardioGuidedPhasesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CardioGuidedPhasesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> templateId = const Value.absent(),
+                Value<int> phaseNumber = const Value.absent(),
+                Value<String> phaseType = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
+                Value<double?> distanceM = const Value.absent(),
+                Value<double?> targetSpeedKph = const Value.absent(),
+                Value<double?> targetInclinePercent = const Value.absent(),
+                Value<int?> targetHeartRateBpm = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardioGuidedPhasesCompanion(
+                id: id,
+                templateId: templateId,
+                phaseNumber: phaseNumber,
+                phaseType: phaseType,
+                durationMs: durationMs,
+                distanceM: distanceM,
+                targetSpeedKph: targetSpeedKph,
+                targetInclinePercent: targetInclinePercent,
+                targetHeartRateBpm: targetHeartRateBpm,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String templateId,
+                required int phaseNumber,
+                required String phaseType,
+                Value<int?> durationMs = const Value.absent(),
+                Value<double?> distanceM = const Value.absent(),
+                Value<double?> targetSpeedKph = const Value.absent(),
+                Value<double?> targetInclinePercent = const Value.absent(),
+                Value<int?> targetHeartRateBpm = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardioGuidedPhasesCompanion.insert(
+                id: id,
+                templateId: templateId,
+                phaseNumber: phaseNumber,
+                phaseType: phaseType,
+                durationMs: durationMs,
+                distanceM: distanceM,
+                targetSpeedKph: targetSpeedKph,
+                targetInclinePercent: targetInclinePercent,
+                targetHeartRateBpm: targetHeartRateBpm,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CardioGuidedPhasesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({templateId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (templateId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.templateId,
+                                referencedTable:
+                                    $$CardioGuidedPhasesTableReferences
+                                        ._templateIdTable(db),
+                                referencedColumn:
+                                    $$CardioGuidedPhasesTableReferences
+                                        ._templateIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CardioGuidedPhasesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CardioGuidedPhasesTable,
+      CardioGuidedPhase,
+      $$CardioGuidedPhasesTableFilterComposer,
+      $$CardioGuidedPhasesTableOrderingComposer,
+      $$CardioGuidedPhasesTableAnnotationComposer,
+      $$CardioGuidedPhasesTableCreateCompanionBuilder,
+      $$CardioGuidedPhasesTableUpdateCompanionBuilder,
+      (CardioGuidedPhase, $$CardioGuidedPhasesTableReferences),
+      CardioGuidedPhase,
+      PrefetchHooks Function({bool templateId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -32399,4 +37732,12 @@ class $AppDatabaseManager {
       $$PersonalRecordsTableTableManager(_db, _db.personalRecords);
   $$BodyMeasurementsTableTableManager get bodyMeasurements =>
       $$BodyMeasurementsTableTableManager(_db, _db.bodyMeasurements);
+  $$TimerPresetsTableTableManager get timerPresets =>
+      $$TimerPresetsTableTableManager(_db, _db.timerPresets);
+  $$TimerRunsTableTableManager get timerRuns =>
+      $$TimerRunsTableTableManager(_db, _db.timerRuns);
+  $$CardioGuidedTemplatesTableTableManager get cardioGuidedTemplates =>
+      $$CardioGuidedTemplatesTableTableManager(_db, _db.cardioGuidedTemplates);
+  $$CardioGuidedPhasesTableTableManager get cardioGuidedPhases =>
+      $$CardioGuidedPhasesTableTableManager(_db, _db.cardioGuidedPhases);
 }

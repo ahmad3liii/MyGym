@@ -17,7 +17,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('initializes schema version 6 and reopens persistent data', () async {
+  test('initializes schema version 7 and reopens persistent data', () async {
     final directory = await Directory.systemTemp.createTemp('liftriq-db-');
     final file = File(
       '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
@@ -27,7 +27,7 @@ void main() {
     expect(
       (await persistentDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      6,
+      7,
     );
     await persistentDatabase
         .into(persistentDatabase.appProfiles)
@@ -1826,6 +1826,10 @@ void main() {
       );
 
       for (final table in [
+        'cardio_guided_phases',
+        'timer_runs',
+        'cardio_guided_templates',
+        'timer_presets',
         'body_measurements',
         'personal_records',
         'rest_periods',
@@ -1849,7 +1853,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        6,
+        7,
       );
       expect(
         (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -1910,6 +1914,14 @@ void main() {
           updatedAt: 20,
         ),
       );
+      for (final table in [
+        'cardio_guided_phases',
+        'timer_runs',
+        'cardio_guided_templates',
+        'timer_presets',
+      ]) {
+        await v5Database.customStatement('DROP TABLE $table');
+      }
       await v5Database.customStatement('DROP TABLE body_measurements');
       await v5Database.customStatement('PRAGMA user_version = 5');
       await v5Database.close();
@@ -1919,7 +1931,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        6,
+        7,
       );
       final preservedRecord = await upgradedDatabase.progressDao
           .getPersonalRecord(recordId);
@@ -1945,105 +1957,109 @@ void main() {
   );
 
   test(
-    'schema v4 migration preserves data while creating v5 and v6 tables',
+    'schema v6 migration preserves PRs and measurements and creates timer/guided-cardio tables',
     () async {
-      final directory = await Directory.systemTemp.createTemp('liftriq-v4-');
+      final directory = await Directory.systemTemp.createTemp('liftriq-v6-');
       final file = File(
         '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
       );
-      final v4Database = AppDatabase.withExecutor(NativeDatabase(file));
-      await v4Database.initialize();
-      await v4Database.profileDao.insertProfile(_profile());
-      final profileId = (await v4Database.profileDao.getCanonicalProfile())!.id;
+      final v6Database = AppDatabase.withExecutor(NativeDatabase(file));
+      await v6Database.initialize();
+      await v6Database.profileDao.insertProfile(_profile());
+      final profileId = (await v6Database.profileDao.getCanonicalProfile())!.id;
       final exerciseId = newUuidV4();
-      await _insertExercise(v4Database, exerciseId);
-      final sessionId = await v4Database.workoutDao.startSession(
-        profileId: profileId,
-        startedAt: 10,
-      );
-      final sessionExerciseId = newUuidV4();
-      await v4Database.workoutDao.addSessionExercise(
-        SessionExercisesCompanion.insert(
-          id: Value(sessionExerciseId),
-          sessionId: sessionId,
-          groupId: const Value(null),
+      await _insertExercise(v6Database, exerciseId);
+      final recordId = newUuidV4();
+      await v6Database.progressDao.createPersonalRecord(
+        PersonalRecordsCompanion.insert(
+          id: Value(recordId),
+          profileId: profileId,
           exerciseId: exerciseId,
-          sortOrder: 0,
-          restMs: const Value(null),
-          notes: const Value(null),
-          createdAt: 11,
-          updatedAt: 11,
+          recordType: 'max_weight',
+          value: 75,
+          unit: 'kg',
+          achievedAt: 20,
+          sessionId: const Value(null),
+          sessionSetId: const Value(null),
+          createdAt: 20,
+          updatedAt: 20,
         ),
       );
-      await v4Database.workoutDao.addSessionSet(
-        SessionSetsCompanion.insert(
-          id: Value(newUuidV4()),
-          sessionExerciseId: sessionExerciseId,
-          setNumber: 1,
-          setType: 'working',
-          completed: false,
-          reachedMuscularFailure: const Value(false),
-          reps: const Value(5),
-          weightKg: const Value(20),
-          durationMs: const Value(null),
-          distanceM: const Value(null),
-          rpe: const Value(null),
-          rir: const Value(null),
-          completedAt: const Value(null),
-          notes: const Value(null),
-          createdAt: 12,
-          updatedAt: 12,
+      final measurementId = newUuidV4();
+      await v6Database.progressDao.createBodyMeasurement(
+        BodyMeasurementsCompanion.insert(
+          id: Value(measurementId),
+          profileId: profileId,
+          measuredAt: 30,
+          weightKg: const Value(71.5),
+          bodyFatPercent: const Value(null),
+          chestCm: const Value(null),
+          waistCm: const Value(null),
+          hipsCm: const Value(null),
+          armCm: const Value(null),
+          thighCm: const Value(null),
+          calfCm: const Value(null),
+          notes: const Value('Preserved measurement'),
+          createdAt: 30,
+          updatedAt: 30,
+          deletedAt: const Value(null),
         ),
       );
-      await v4Database.customStatement('DROP TABLE personal_records');
-      await v4Database.customStatement('DROP TABLE body_measurements');
-      await v4Database.customStatement('PRAGMA user_version = 4');
-      await v4Database.close();
+      for (final table in [
+        'cardio_guided_phases',
+        'timer_runs',
+        'cardio_guided_templates',
+        'timer_presets',
+      ]) {
+        await v6Database.customStatement('DROP TABLE $table');
+      }
+      await v6Database.customStatement('PRAGMA user_version = 6');
+      await v6Database.close();
 
       final upgradedDatabase = AppDatabase.withExecutor(NativeDatabase(file));
       await upgradedDatabase.initialize();
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        6,
+        7,
       );
-      expect(
-        (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
-        profileId,
+      final preservedRecord = await upgradedDatabase.progressDao
+          .getPersonalRecord(recordId);
+      expect(preservedRecord, isNotNull);
+      expect(preservedRecord!.value, 75);
+      final measurement = await upgradedDatabase.progressDao.getBodyMeasurement(
+        measurementId,
       );
+      expect(measurement, isNotNull);
+      expect(measurement!.weightKg, 71.5);
+      expect(measurement.notes, 'Preserved measurement');
+      for (final table in [
+        'timer_presets',
+        'timer_runs',
+        'cardio_guided_templates',
+        'cardio_guided_phases',
+      ]) {
+        expect(
+          await upgradedDatabase
+              .customSelect(
+                "SELECT name FROM sqlite_master "
+                "WHERE type = 'table' AND name = ?",
+                variables: [Variable.withString(table)],
+              )
+              .getSingleOrNull(),
+          isNotNull,
+          reason: '$table should be created by v7.',
+        );
+      }
+      final indexes = await upgradedDatabase
+          .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")
+          .get();
       expect(
-        await upgradedDatabase.exerciseLibraryDao.getExercise(exerciseId),
-        isNotNull,
-      );
-      expect(
-        await upgradedDatabase.workoutDao.getSession(sessionId),
-        isNotNull,
-      );
-      expect(
-        await upgradedDatabase.workoutDao.getSessionExercises(sessionId),
-        hasLength(1),
-      );
-      expect(
-        await upgradedDatabase.workoutDao.getSessionSets(sessionExerciseId),
-        hasLength(1),
-      );
-      expect(
-        await upgradedDatabase
-            .customSelect(
-              "SELECT name FROM sqlite_master "
-              "WHERE type = 'table' AND name = 'personal_records'",
-            )
-            .getSingleOrNull(),
-        isNotNull,
-      );
-      expect(
-        await upgradedDatabase
-            .customSelect(
-              "SELECT name FROM sqlite_master "
-              "WHERE type = 'table' AND name = 'body_measurements'",
-            )
-            .getSingleOrNull(),
-        isNotNull,
+        indexes.map((row) => row.read<String>('name')),
+        containsAll([
+          'uq_cardio_guided_phase_number_active',
+          'idx_timer_runs_profile_started',
+        ]),
       );
       expect(
         await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
@@ -2053,6 +2069,118 @@ void main() {
       await directory.delete(recursive: true);
     },
   );
+
+  test('schema v4 migration preserves data through v7', () async {
+    final directory = await Directory.systemTemp.createTemp('liftriq-v4-');
+    final file = File(
+      '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
+    );
+    final v4Database = AppDatabase.withExecutor(NativeDatabase(file));
+    await v4Database.initialize();
+    await v4Database.profileDao.insertProfile(_profile());
+    final profileId = (await v4Database.profileDao.getCanonicalProfile())!.id;
+    final exerciseId = newUuidV4();
+    await _insertExercise(v4Database, exerciseId);
+    final sessionId = await v4Database.workoutDao.startSession(
+      profileId: profileId,
+      startedAt: 10,
+    );
+    final sessionExerciseId = newUuidV4();
+    await v4Database.workoutDao.addSessionExercise(
+      SessionExercisesCompanion.insert(
+        id: Value(sessionExerciseId),
+        sessionId: sessionId,
+        groupId: const Value(null),
+        exerciseId: exerciseId,
+        sortOrder: 0,
+        restMs: const Value(null),
+        notes: const Value(null),
+        createdAt: 11,
+        updatedAt: 11,
+      ),
+    );
+    await v4Database.workoutDao.addSessionSet(
+      SessionSetsCompanion.insert(
+        id: Value(newUuidV4()),
+        sessionExerciseId: sessionExerciseId,
+        setNumber: 1,
+        setType: 'working',
+        completed: false,
+        reachedMuscularFailure: const Value(false),
+        reps: const Value(5),
+        weightKg: const Value(20),
+        durationMs: const Value(null),
+        distanceM: const Value(null),
+        rpe: const Value(null),
+        rir: const Value(null),
+        completedAt: const Value(null),
+        notes: const Value(null),
+        createdAt: 12,
+        updatedAt: 12,
+      ),
+    );
+    for (final table in [
+      'cardio_guided_phases',
+      'timer_runs',
+      'cardio_guided_templates',
+      'timer_presets',
+    ]) {
+      await v4Database.customStatement('DROP TABLE $table');
+    }
+    await v4Database.customStatement('DROP TABLE personal_records');
+    await v4Database.customStatement('DROP TABLE body_measurements');
+    await v4Database.customStatement('PRAGMA user_version = 4');
+    await v4Database.close();
+
+    final upgradedDatabase = AppDatabase.withExecutor(NativeDatabase(file));
+    await upgradedDatabase.initialize();
+    expect(
+      (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
+          .read<int>('user_version'),
+      7,
+    );
+    expect(
+      (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
+      profileId,
+    );
+    expect(
+      await upgradedDatabase.exerciseLibraryDao.getExercise(exerciseId),
+      isNotNull,
+    );
+    expect(await upgradedDatabase.workoutDao.getSession(sessionId), isNotNull);
+    expect(
+      await upgradedDatabase.workoutDao.getSessionExercises(sessionId),
+      hasLength(1),
+    );
+    expect(
+      await upgradedDatabase.workoutDao.getSessionSets(sessionExerciseId),
+      hasLength(1),
+    );
+    expect(
+      await upgradedDatabase
+          .customSelect(
+            "SELECT name FROM sqlite_master "
+            "WHERE type = 'table' AND name = 'personal_records'",
+          )
+          .getSingleOrNull(),
+      isNotNull,
+    );
+    expect(
+      await upgradedDatabase
+          .customSelect(
+            "SELECT name FROM sqlite_master "
+            "WHERE type = 'table' AND name = 'body_measurements'",
+          )
+          .getSingleOrNull(),
+      isNotNull,
+    );
+    expect(
+      await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
+      isEmpty,
+    );
+    await upgradedDatabase.close();
+    await directory.delete(recursive: true);
+  });
 
   test(
     'schema v3 migration preserves data and creates session tables',
@@ -2070,6 +2198,10 @@ void main() {
       final programId = newUuidV4();
       await _insertProgram(v3Database, programId, profileId);
       for (final table in [
+        'cardio_guided_phases',
+        'timer_runs',
+        'cardio_guided_templates',
+        'timer_presets',
         'body_measurements',
         'personal_records',
         'rest_periods',
@@ -2089,7 +2221,7 @@ void main() {
       expect(
         (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
             .read<int>('user_version'),
-        6,
+        7,
       );
       expect(
         (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -2112,6 +2244,10 @@ void main() {
         'rest_periods',
         'personal_records',
         'body_measurements',
+        'timer_presets',
+        'timer_runs',
+        'cardio_guided_templates',
+        'cardio_guided_phases',
       ]) {
         final result = await upgradedDatabase
             .customSelect(
@@ -2153,6 +2289,10 @@ void main() {
     );
 
     for (final table in [
+      'cardio_guided_phases',
+      'timer_runs',
+      'cardio_guided_templates',
+      'timer_presets',
       'rest_periods',
       'personal_records',
       'body_measurements',
@@ -2182,7 +2322,7 @@ void main() {
     expect(
       (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      6,
+      7,
     );
     expect(
       (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
