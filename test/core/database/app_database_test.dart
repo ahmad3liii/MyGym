@@ -17,7 +17,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('initializes schema version 1 and reopens persistent data', () async {
+  test('initializes schema version 2 and reopens persistent data', () async {
     final directory = await Directory.systemTemp.createTemp('liftriq-db-');
     final file = File(
       '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
@@ -27,7 +27,7 @@ void main() {
     expect(
       (await persistentDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      1,
+      2,
     );
     await persistentDatabase
         .into(persistentDatabase.appProfiles)
@@ -743,6 +743,539 @@ void main() {
       expect(links.single.muscleGroupId, muscleId);
     },
   );
+
+  test('program and goal CRUD preserve active partial uniqueness', () async {
+    await database.profileDao.insertProfile(_profile());
+    final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+    final programId = newUuidV4();
+    await _insertProgram(database, programId, profileId);
+    final program = await database.programDao.getProgram(programId);
+    expect(program, isNotNull);
+    await database.programDao.updateProgram(
+      program!.copyWith(name: 'Updated program', updatedAt: 2),
+    );
+    expect(
+      (await database.programDao.getProgram(programId))!.name,
+      'Updated program',
+    );
+
+    final goalId = newUuidV4();
+    await database.programDao.insertProgramGoal(
+      ProgramGoalsCompanion.insert(
+        id: Value(goalId),
+        programId: programId,
+        goalType: 'strength',
+        status: 'active',
+        priority: 1,
+        createdAt: 1,
+        updatedAt: 1,
+      ),
+    );
+    final goal = await database.programDao.getProgramGoal(goalId);
+    expect(goal, isNotNull);
+    await database.programDao.updateProgramGoal(
+      goal!.copyWith(status: 'paused', updatedAt: 2),
+    );
+    expect(
+      (await database.programDao.getGoalsForProgram(programId)).single.status,
+      'paused',
+    );
+
+    await expectLater(
+      database.programDao.insertProgramGoal(
+        ProgramGoalsCompanion.insert(
+          id: Value(newUuidV4()),
+          programId: programId,
+          goalType: 'hypertrophy',
+          status: 'active',
+          priority: 1,
+          createdAt: 2,
+          updatedAt: 2,
+        ),
+      ),
+      throwsA(isA<Exception>()),
+    );
+    await database.programDao.softDeleteProgramGoal(goalId, 3);
+    final replacementGoalId = newUuidV4();
+    await database.programDao.insertProgramGoal(
+      ProgramGoalsCompanion.insert(
+        id: Value(replacementGoalId),
+        programId: programId,
+        goalType: 'hypertrophy',
+        status: 'active',
+        priority: 1,
+        createdAt: 4,
+        updatedAt: 4,
+      ),
+    );
+    await expectLater(
+      database.programDao.restoreProgramGoal(goalId, 5),
+      throwsA(isA<Exception>()),
+    );
+    await database.programDao.softDeleteProgramGoal(replacementGoalId, 6);
+    await database.programDao.restoreProgramGoal(goalId, 7);
+    expect(
+      (await database.programDao.getGoalsForProgram(programId)).single.id,
+      goalId,
+    );
+  });
+
+  test(
+    'program weeks, days, templates, and schedules enforce ownership',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final firstProgramId = newUuidV4();
+      final secondProgramId = newUuidV4();
+      await _insertProgram(database, firstProgramId, profileId);
+      await _insertProgram(database, secondProgramId, profileId);
+
+      final genericTemplateId = newUuidV4();
+      final firstProgramTemplateId = newUuidV4();
+      final secondProgramTemplateId = newUuidV4();
+      await _insertTemplate(database, genericTemplateId, profileId);
+      await _insertTemplate(
+        database,
+        firstProgramTemplateId,
+        profileId,
+        programId: firstProgramId,
+      );
+      await _insertTemplate(
+        database,
+        secondProgramTemplateId,
+        profileId,
+        programId: secondProgramId,
+      );
+      await expectLater(
+        _insertTemplate(
+          database,
+          newUuidV4(),
+          newUuidV4(),
+          programId: firstProgramId,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        database.programDao.insertWorkoutTemplate(
+          WorkoutTemplatesCompanion.insert(
+            id: Value(newUuidV4()),
+            profileId: newUuidV4(),
+            programId: const Value(null),
+            name: 'Foreign generic template',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      final firstWeekId = newUuidV4();
+      final secondWeekId = newUuidV4();
+      final otherFirstProgramWeekId = newUuidV4();
+      await _insertProgramWeek(database, firstWeekId, firstProgramId, 1);
+      await _insertProgramWeek(database, secondWeekId, secondProgramId, 1);
+      await _insertProgramWeek(
+        database,
+        otherFirstProgramWeekId,
+        firstProgramId,
+        2,
+      );
+      final firstDayId = newUuidV4();
+      final secondDayId = newUuidV4();
+      final otherWeekDayId = newUuidV4();
+      await _insertProgramDay(
+        database,
+        firstDayId,
+        firstWeekId,
+        templateId: genericTemplateId,
+      );
+      await _insertProgramDay(
+        database,
+        secondDayId,
+        firstWeekId,
+        dayNumber: 2,
+        templateId: firstProgramTemplateId,
+      );
+      await _insertProgramDay(
+        database,
+        otherWeekDayId,
+        otherFirstProgramWeekId,
+      );
+      final conflictingDayId = newUuidV4();
+      await expectLater(
+        _insertProgramDay(
+          database,
+          conflictingDayId,
+          firstWeekId,
+          templateId: secondProgramTemplateId,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(await database.programDao.getProgramDay(conflictingDayId), isNull);
+
+      final date = '2026-12-25';
+      final firstScheduleId = newUuidV4();
+      final secondScheduleId = newUuidV4();
+      await _insertSchedule(
+        database,
+        firstScheduleId,
+        profileId,
+        firstProgramId,
+        date,
+        weekId: firstWeekId,
+        programDayId: firstDayId,
+      );
+      await _insertSchedule(
+        database,
+        secondScheduleId,
+        profileId,
+        firstProgramId,
+        date,
+        weekId: firstWeekId,
+        programDayId: secondDayId,
+      );
+      expect(
+        await database.programDao.getSchedulesForDate(profileId, date),
+        hasLength(2),
+      );
+
+      final invalidScheduleId = newUuidV4();
+      await expectLater(
+        _insertSchedule(
+          database,
+          invalidScheduleId,
+          profileId,
+          firstProgramId,
+          date,
+          weekId: secondWeekId,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        _insertSchedule(
+          database,
+          newUuidV4(),
+          profileId,
+          firstProgramId,
+          date,
+          weekId: firstWeekId,
+          programDayId: otherWeekDayId,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        await database.programDao.getTrainingSchedule(invalidScheduleId),
+        isNull,
+      );
+      await expectLater(
+        _insertSchedule(
+          database,
+          newUuidV4(),
+          newUuidV4(),
+          firstProgramId,
+          date,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        _insertSchedule(
+          database,
+          newUuidV4(),
+          profileId,
+          firstProgramId,
+          date,
+          programDayId: firstDayId,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        _insertSchedule(
+          database,
+          newUuidV4(),
+          profileId,
+          firstProgramId,
+          date,
+          weekId: firstWeekId,
+          programDayId: newUuidV4(),
+        ),
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
+
+  test(
+    'program week and day partial indexes allow tombstone replacement',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final programId = newUuidV4();
+      await _insertProgram(database, programId, profileId);
+      final weekId = newUuidV4();
+      await _insertProgramWeek(database, weekId, programId, 1);
+      final dayId = newUuidV4();
+      await _insertProgramDay(database, dayId, weekId);
+
+      await expectLater(
+        _insertProgramWeek(database, newUuidV4(), programId, 1),
+        throwsA(isA<Exception>()),
+      );
+      await database.programDao.softDeleteProgramWeek(weekId, 2);
+      final replacementWeekId = newUuidV4();
+      await _insertProgramWeek(database, replacementWeekId, programId, 1);
+      await expectLater(
+        database.programDao.restoreProgramWeek(weekId, 3),
+        throwsA(isA<Exception>()),
+      );
+      await database.programDao.softDeleteProgramWeek(replacementWeekId, 4);
+      await database.programDao.restoreProgramWeek(weekId, 5);
+
+      await database.programDao.restoreProgramDay(dayId, 6);
+      await database.programDao.softDeleteProgramDay(dayId, 7);
+      final replacementDayId = newUuidV4();
+      await _insertProgramDay(database, replacementDayId, weekId);
+      await expectLater(
+        database.programDao.restoreProgramDay(dayId, 8),
+        throwsA(isA<Exception>()),
+      );
+      await database.programDao.softDeleteProgramDay(replacementDayId, 9);
+      await database.programDao.restoreProgramDay(dayId, 10);
+      expect(
+        (await database.programDao.getDaysForWeek(weekId)).single.id,
+        dayId,
+      );
+    },
+  );
+
+  test(
+    'scheduled program day cannot move weeks while any schedule references it',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final programId = newUuidV4();
+      await _insertProgram(database, programId, profileId);
+      final originalWeekId = newUuidV4();
+      final targetWeekId = newUuidV4();
+      await _insertProgramWeek(database, originalWeekId, programId, 1);
+      await _insertProgramWeek(database, targetWeekId, programId, 2);
+      final dayId = newUuidV4();
+      await _insertProgramDay(database, dayId, originalWeekId);
+      final scheduleId = newUuidV4();
+      await _insertSchedule(
+        database,
+        scheduleId,
+        profileId,
+        programId,
+        '2026-12-25',
+        weekId: originalWeekId,
+        programDayId: dayId,
+      );
+      await database.programDao.softDeleteTrainingSchedule(scheduleId, 2);
+
+      final day = await database.programDao.getProgramDay(dayId);
+      await expectLater(
+        database.programDao.updateProgramDay(
+          day!.copyWith(weekId: targetWeekId, updatedAt: 3),
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        (await database.programDao.getProgramDay(dayId))!.weekId,
+        originalWeekId,
+      );
+    },
+  );
+
+  test(
+    'soft-deleting a shared generic template clears active day assignments only',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final firstProgramId = newUuidV4();
+      final secondProgramId = newUuidV4();
+      await _insertProgram(database, firstProgramId, profileId);
+      await _insertProgram(database, secondProgramId, profileId);
+      final genericTemplateId = newUuidV4();
+      await _insertTemplate(database, genericTemplateId, profileId);
+      final firstWeekId = newUuidV4();
+      final secondWeekId = newUuidV4();
+      await _insertProgramWeek(database, firstWeekId, firstProgramId, 1);
+      await _insertProgramWeek(database, secondWeekId, secondProgramId, 1);
+      final firstDayId = newUuidV4();
+      final secondDayId = newUuidV4();
+      await _insertProgramDay(
+        database,
+        firstDayId,
+        firstWeekId,
+        templateId: genericTemplateId,
+      );
+      await _insertProgramDay(
+        database,
+        secondDayId,
+        secondWeekId,
+        templateId: genericTemplateId,
+      );
+      final firstScheduleId = newUuidV4();
+      final secondScheduleId = newUuidV4();
+      await _insertSchedule(
+        database,
+        firstScheduleId,
+        profileId,
+        firstProgramId,
+        '2026-12-25',
+        weekId: firstWeekId,
+        programDayId: firstDayId,
+      );
+      await _insertSchedule(
+        database,
+        secondScheduleId,
+        profileId,
+        secondProgramId,
+        '2026-12-26',
+        weekId: secondWeekId,
+        programDayId: secondDayId,
+      );
+
+      await database.programDao.softDeleteWorkoutTemplate(
+        genericTemplateId,
+        10,
+      );
+
+      for (final dayId in [firstDayId, secondDayId]) {
+        final day = await database.programDao.getProgramDay(dayId);
+        expect(day!.deletedAt, isNull);
+        expect(day.templateId, isNull);
+        expect(day.updatedAt, 10);
+      }
+      for (final scheduleId in [firstScheduleId, secondScheduleId]) {
+        final schedule = await database.programDao.getTrainingSchedule(
+          scheduleId,
+        );
+        expect(schedule!.deletedAt, isNull);
+      }
+      expect(
+        (await database.programDao.getWorkoutTemplate(
+          genericTemplateId,
+        ))!.deletedAt,
+        10,
+      );
+    },
+  );
+
+  test('schedule insert and update require real YYYY-MM-DD dates', () async {
+    await database.profileDao.insertProfile(_profile());
+    final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+    final programId = newUuidV4();
+    await _insertProgram(database, programId, profileId);
+    final scheduleId = newUuidV4();
+
+    for (final invalidDate in [
+      '2024-02-30',
+      '2024-2-09',
+      '2024-02-09T00:00:00Z',
+      'not-a-date',
+    ]) {
+      await expectLater(
+        _insertSchedule(
+          database,
+          newUuidV4(),
+          profileId,
+          programId,
+          invalidDate,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    }
+
+    await _insertSchedule(
+      database,
+      scheduleId,
+      profileId,
+      programId,
+      '2024-02-29',
+    );
+    final schedule = await database.programDao.getTrainingSchedule(scheduleId);
+    await expectLater(
+      database.programDao.updateTrainingSchedule(
+        schedule!.copyWith(scheduledDate: '2023-02-29'),
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      (await database.programDao.getTrainingSchedule(
+        scheduleId,
+      ))!.scheduledDate,
+      '2024-02-29',
+    );
+  });
+
+  test('schema v1 migration preserves profile and exercise data', () async {
+    final directory = await Directory.systemTemp.createTemp('liftriq-v1-');
+    final file = File(
+      '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
+    );
+    final oldDatabase = AppDatabase.withExecutor(NativeDatabase(file));
+    await oldDatabase.initialize();
+    await oldDatabase.profileDao.insertProfile(_profile());
+    final profileId = (await oldDatabase.profileDao.getCanonicalProfile())!.id;
+    final exerciseId = newUuidV4();
+    await _insertExercise(oldDatabase, exerciseId);
+    await oldDatabase.exerciseLibraryDao.insertLocalization(
+      ExerciseLocalizationsCompanion.insert(
+        id: Value(newUuidV4()),
+        exerciseId: exerciseId,
+        locale: 'en',
+        localizedName: 'Preserved exercise',
+        createdAt: 1,
+        updatedAt: 1,
+      ),
+    );
+
+    for (final table in [
+      'training_schedules',
+      'program_days',
+      'program_weeks',
+      'program_goals',
+      'workout_templates',
+      'training_programs',
+    ]) {
+      await oldDatabase.customStatement('DROP TABLE $table');
+    }
+    await oldDatabase.customStatement('PRAGMA user_version = 1');
+    await oldDatabase.close();
+
+    final upgradedDatabase = AppDatabase.withExecutor(NativeDatabase(file));
+    await upgradedDatabase.initialize();
+    expect(
+      (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
+          .read<int>('user_version'),
+      2,
+    );
+    expect(
+      (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
+      profileId,
+    );
+    expect(
+      await upgradedDatabase.exerciseLibraryDao.getExercise(exerciseId),
+      isNotNull,
+    );
+    expect(
+      (await upgradedDatabase.exerciseLibraryDao.getLocalizations(
+        exerciseId,
+      )).single.localizedName,
+      'Preserved exercise',
+    );
+    expect(
+      await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
+      isEmpty,
+    );
+    expect(
+      (await upgradedDatabase.customSelect('PRAGMA foreign_keys').getSingle())
+          .read<int>('foreign_keys'),
+      1,
+    );
+    await upgradedDatabase.close();
+    await directory.delete(recursive: true);
+  });
 }
 
 AppProfilesCompanion _profile() => AppProfilesCompanion.insert(
@@ -777,6 +1310,102 @@ Future<void> _insertMuscleGroup(AppDatabase database, String id) async {
       id: Value(id),
       nameKey: 'test_muscle',
       region: 'upper',
+      createdAt: 1,
+      updatedAt: 1,
+    ),
+  );
+}
+
+Future<void> _insertProgram(
+  AppDatabase database,
+  String id,
+  String profileId,
+) async {
+  await database.programDao.insertProgram(
+    TrainingProgramsCompanion.insert(
+      id: Value(id),
+      profileId: profileId,
+      name: 'Program',
+      status: 'active',
+      createdAt: 1,
+      updatedAt: 1,
+    ),
+  );
+}
+
+Future<void> _insertProgramWeek(
+  AppDatabase database,
+  String id,
+  String programId,
+  int weekNumber,
+) async {
+  await database.programDao.insertProgramWeek(
+    ProgramWeeksCompanion.insert(
+      id: Value(id),
+      programId: programId,
+      weekNumber: weekNumber,
+      createdAt: 1,
+      updatedAt: 1,
+    ),
+  );
+}
+
+Future<void> _insertTemplate(
+  AppDatabase database,
+  String id,
+  String profileId, {
+  String? programId,
+}) async {
+  await database.programDao.insertWorkoutTemplate(
+    WorkoutTemplatesCompanion.insert(
+      id: Value(id),
+      profileId: profileId,
+      programId: Value(programId),
+      name: 'Template',
+      createdAt: 1,
+      updatedAt: 1,
+    ),
+  );
+}
+
+Future<void> _insertProgramDay(
+  AppDatabase database,
+  String id,
+  String weekId, {
+  int dayNumber = 1,
+  String? templateId,
+}) async {
+  await database.programDao.insertProgramDay(
+    ProgramDaysCompanion.insert(
+      id: Value(id),
+      weekId: weekId,
+      dayNumber: dayNumber,
+      isRestDay: false,
+      templateId: Value(templateId),
+      createdAt: 1,
+      updatedAt: 1,
+    ),
+  );
+}
+
+Future<void> _insertSchedule(
+  AppDatabase database,
+  String id,
+  String profileId,
+  String programId,
+  String date, {
+  String? weekId,
+  String? programDayId,
+}) async {
+  await database.programDao.insertTrainingSchedule(
+    TrainingSchedulesCompanion.insert(
+      id: Value(id),
+      profileId: profileId,
+      programId: programId,
+      weekId: Value(weekId),
+      scheduledDate: date,
+      programDayId: Value(programDayId),
+      status: 'planned',
       createdAt: 1,
       updatedAt: 1,
     ),

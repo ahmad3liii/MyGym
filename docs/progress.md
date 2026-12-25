@@ -38,19 +38,30 @@
 ### Migrations and tests
 
 - Schema version 1 creates the initial schema and indexes. No earlier app schema needs upgrading; unsupported future upgrade paths fail explicitly until defined.
-- Added nine database tests for initialization/reopening, schema version, foreign keys, profile singleton and CRUD, goals and partial uniqueness, exercise/library CRUD and locale checks, composite keys and FK deletion policies, soft-delete visibility and restoration, inactive-endpoint rejection, canonical UUID validation, and transaction rollback.
+- Added nine Phase 2A database tests for initialization/reopening, schema version, foreign keys, profile singleton and CRUD, goals and partial uniqueness, exercise/library CRUD and locale checks, composite keys and FK deletion policies, soft-delete visibility and restoration, inactive-endpoint rejection, canonical UUID validation, and transaction rollback.
 - `dart format`: completed.
 - `flutter analyze`: passed with no issues.
-- `flutter test`: passed; all 14 database and existing widget tests passed.
+- Phase 2A `flutter test`: passed; all 14 database and existing widget tests passed.
 - `flutter build apk --debug`: passed.
+
+## Phase 2B — Training programs and scheduling: Complete
+
+- Added `training_programs`, `program_goals`, `program_weeks`, metadata-only `workout_templates`, `program_days`, and `training_schedules`, with approved foreign keys, deletion policies, checks, and indexes.
+- Added transactional `ProgramDao` validation for profile/program ownership, template compatibility, and week/day/schedule consistency. Multiple schedules on one date remain supported.
+- Migrated schema v1 to v2 by creating only the six new tables; the migration test verifies existing profile and exercise data survives and foreign-key integrity passes.
+- Added four focused tests for CRUD, ownership and schedule rules, tombstone uniqueness/restoration, and v1 migration.
+- `dart run build_runner build`, `dart format`, and `flutter analyze`: passed; analyzer reported no issues.
+- Focused database tests: passed (13). Full `flutter test`: passed (18 tests).
+- `flutter build apk --debug`: passed.
+- Follow-up DAO fixes preserve scheduled days when templates are deleted, block week changes for scheduled days, and validate schedule dates strictly. `flutter analyze` passed; focused database tests passed (16); full `flutter test` passed (21 tests).
 
 ### Known limitations
 
 - The database foundation and DAOs are ready, but feature repositories and UI integration remain out of scope for Phase 2A.
-- The initial schema has no upgrade path from a previous released database; `onUpgrade` intentionally reports an error rather than attempting an undefined migration.
+- No upgrade path beyond schema v2 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
 - Android debug compilation was verified. iOS compilation was not run because this work environment is Windows-based.
-- Programs, workout sessions, cardio, timers, nutrition, media storage, and backup/restore remain unimplemented.
+- Template groups and contents, workout sessions, cardio, timers, nutrition, media storage, and backup/restore remain unimplemented.
 
 ## Next step
 
-Wait for owner review before starting Phase 2B.
+Wait for owner review before starting Phase 2C.

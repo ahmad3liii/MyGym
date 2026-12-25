@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/exercise_library/data/database/exercise_library_dao.dart';
 import '../../features/profile/data/database/profile_dao.dart';
+import '../../features/training_programs/data/database/program_dao.dart';
 import 'uuid.dart';
 
 part 'app_database.g.dart';
@@ -18,8 +19,14 @@ part 'app_database.g.dart';
     ExerciseLocalizations,
     ExerciseMuscleGroups,
     ExerciseEquipment,
+    TrainingPrograms,
+    WorkoutTemplates,
+    ProgramGoals,
+    ProgramWeeks,
+    ProgramDays,
+    TrainingSchedules,
   ],
-  daos: [ProfileDao, ExerciseLibraryDao],
+  daos: [ProfileDao, ExerciseLibraryDao, ProgramDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : this.withExecutor(driftDatabase(name: 'liftriq'));
@@ -29,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,9 +45,18 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      throw StateError(
-        'No migration path is defined from schema $from to schema $to.',
-      );
+      if (from != 1 || to != 2) {
+        throw StateError(
+          'No migration path is defined from schema $from to schema $to.',
+        );
+      }
+      await migrator.createTable(trainingPrograms);
+      await migrator.createTable(workoutTemplates);
+      await migrator.createTable(programGoals);
+      await migrator.createTable(programWeeks);
+      await migrator.createTable(programDays);
+      await migrator.createTable(trainingSchedules);
+      await _createProgramIndexes();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -48,6 +64,13 @@ class AppDatabase extends _$AppDatabase {
       if (result.read<int>('foreign_keys') != 1) {
         throw StateError(
           'SQLite foreign-key enforcement could not be enabled.',
+        );
+      }
+      final violations = await customSelect('PRAGMA foreign_key_check').get();
+      if (violations.isNotEmpty) {
+        throw StateError(
+          'SQLite foreign-key integrity check found '
+          '${violations.length} violation(s).',
         );
       }
     },
@@ -85,6 +108,33 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('''
       CREATE INDEX idx_exercise_equipment_equipment
       ON exercise_equipment(equipment_id, exercise_id)
+    ''');
+    await _createProgramIndexes();
+  }
+
+  Future<void> _createProgramIndexes() async {
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_program_goal_priority_active
+      ON program_goals(program_id, priority)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_program_week_number_active
+      ON program_weeks(program_id, week_number)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_program_day_number_active
+      ON program_days(week_id, day_number)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE INDEX idx_training_schedules_profile_date
+      ON training_schedules(profile_id, scheduled_date)
+    ''');
+    await customStatement('''
+      CREATE INDEX idx_training_schedules_profile_date_status
+      ON training_schedules(profile_id, scheduled_date, status)
     ''');
   }
 }
@@ -234,4 +284,145 @@ class ExerciseEquipment extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {exerciseId, equipmentId};
+}
+
+class TrainingPrograms extends Table {
+  @override
+  String get tableName => 'training_programs';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get status => text()();
+  TextColumn get startDate => text().nullable()();
+  TextColumn get endDate => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class WorkoutTemplates extends Table {
+  @override
+  String get tableName => 'workout_templates';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get programId => text().nullable().references(
+    TrainingPrograms,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get name => text()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ProgramGoals extends Table {
+  @override
+  String get tableName => 'program_goals';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get programId =>
+      text().references(TrainingPrograms, #id, onDelete: KeyAction.cascade)();
+  TextColumn get goalType => text().check(
+    const CustomExpression<bool>(
+      "goal_type IN ('hypertrophy', 'strength', 'fat_loss', 'fitness', "
+      "'hypertrophy_strength')",
+    ),
+  )();
+  RealColumn get targetValue => real().nullable()();
+  TextColumn get targetUnit => text().nullable()();
+  TextColumn get status => text()();
+  IntColumn get priority =>
+      integer().check(const CustomExpression<bool>('priority >= 0'))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ProgramWeeks extends Table {
+  @override
+  String get tableName => 'program_weeks';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get programId =>
+      text().references(TrainingPrograms, #id, onDelete: KeyAction.cascade)();
+  IntColumn get weekNumber => integer()();
+  TextColumn get name => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ProgramDays extends Table {
+  @override
+  String get tableName => 'program_days';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get weekId =>
+      text().references(ProgramWeeks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get dayNumber => integer()();
+  TextColumn get name => text().nullable()();
+  BoolColumn get isRestDay => boolean()();
+  TextColumn get templateId => text().nullable().references(
+    WorkoutTemplates,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TrainingSchedules extends Table {
+  @override
+  String get tableName => 'training_schedules';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get profileId =>
+      text().references(AppProfiles, #id, onDelete: KeyAction.restrict)();
+  TextColumn get programId =>
+      text().references(TrainingPrograms, #id, onDelete: KeyAction.cascade)();
+  TextColumn get weekId => text().nullable().references(
+    ProgramWeeks,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get scheduledDate => text()();
+  TextColumn get programDayId => text().nullable().references(
+    ProgramDays,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get status => text().check(
+    const CustomExpression<bool>(
+      "status IN ('planned', 'completed', 'cancelled', 'skipped')",
+    ),
+  )();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
