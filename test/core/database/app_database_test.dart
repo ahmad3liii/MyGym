@@ -17,7 +17,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('initializes schema version 2 and reopens persistent data', () async {
+  test('initializes schema version 3 and reopens persistent data', () async {
     final directory = await Directory.systemTemp.createTemp('liftriq-db-');
     final file = File(
       '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
@@ -27,7 +27,7 @@ void main() {
     expect(
       (await persistentDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      2,
+      3,
     );
     await persistentDatabase
         .into(persistentDatabase.appProfiles)
@@ -1208,6 +1208,671 @@ void main() {
     );
   });
 
+  test(
+    'template composition CRUD returns active rows in display order',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final templateId = newUuidV4();
+      await _insertTemplate(database, templateId, profileId);
+      final exerciseIds = List.generate(3, (_) => newUuidV4());
+      for (final id in exerciseIds) {
+        await _insertExercise(database, id);
+      }
+      final templateExerciseIds = [newUuidV4(), newUuidV4(), newUuidV4()];
+      await database.programDao.addTemplateExercise(
+        _templateExercise(
+          id: templateExerciseIds[0],
+          templateId: templateId,
+          exerciseId: exerciseIds[0],
+          sortOrder: 3,
+        ),
+      );
+      await database.programDao.addTemplateExercise(
+        _templateExercise(
+          id: templateExerciseIds[1],
+          templateId: templateId,
+          exerciseId: exerciseIds[1],
+          sortOrder: 1,
+        ),
+      );
+      await database.programDao.addTemplateExercise(
+        _templateExercise(
+          id: templateExerciseIds[2],
+          templateId: templateId,
+          exerciseId: exerciseIds[2],
+          sortOrder: 2,
+        ),
+      );
+      final supersetId = newUuidV4();
+      final singleId = newUuidV4();
+      await database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(supersetId),
+          templateId: templateId,
+          groupType: 'superset',
+          sortOrder: 1,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: [templateExerciseIds[0], templateExerciseIds[1]],
+      );
+      await database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(singleId),
+          templateId: templateId,
+          groupType: 'single',
+          sortOrder: 0,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: [templateExerciseIds[2]],
+      );
+
+      final firstSetId = newUuidV4();
+      final dropSetId = newUuidV4();
+      await database.programDao.addTemplateSet(
+        TemplateSetsCompanion.insert(
+          id: Value(firstSetId),
+          templateExerciseId: templateExerciseIds[1],
+          setNumber: 2,
+          setType: 'working',
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+      await database.programDao.addTemplateSet(
+        TemplateSetsCompanion.insert(
+          id: Value(dropSetId),
+          templateExerciseId: templateExerciseIds[1],
+          setNumber: 1,
+          setType: 'drop',
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+      final laterStageId = newUuidV4();
+      final earlierStageId = newUuidV4();
+      await database.programDao.addDropStage(
+        DropStagesCompanion.insert(
+          id: Value(laterStageId),
+          templateSetId: dropSetId,
+          stageNumber: 2,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+      await database.programDao.addDropStage(
+        DropStagesCompanion.insert(
+          id: Value(earlierStageId),
+          templateSetId: dropSetId,
+          stageNumber: 1,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+      await expectLater(
+        database.programDao.addDropStage(
+          DropStagesCompanion.insert(
+            id: Value(newUuidV4()),
+            templateSetId: firstSetId,
+            stageNumber: 3,
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      final composition = await database.programDao
+          .getActiveTemplateComposition(templateId);
+      expect(composition.groups.map((group) => group.id), [
+        singleId,
+        supersetId,
+      ]);
+      expect(composition.exercises.map((exercise) => exercise.id), [
+        templateExerciseIds[1],
+        templateExerciseIds[2],
+        templateExerciseIds[0],
+      ]);
+      expect(composition.sets.map((set) => set.id), [dropSetId, firstSetId]);
+      expect(composition.dropStages.map((stage) => stage.id), [
+        earlierStageId,
+        laterStageId,
+      ]);
+
+      final set = await database.programDao.getTemplateSet(dropSetId);
+      expect(set, isNotNull);
+      await database.programDao.updateTemplateSet(
+        set!.copyWith(targetReps: const Value(8), updatedAt: 2),
+      );
+      expect(
+        (await database.programDao.getTemplateSets(
+          templateExerciseIds[1],
+        )).first.targetReps,
+        8,
+      );
+      final stage = await database.programDao.getDropStage(laterStageId);
+      expect(stage, isNotNull);
+      await database.programDao.updateDropStage(
+        stage!.copyWith(restMs: const Value(30000), updatedAt: 2),
+      );
+      expect(
+        (await database.programDao.getDropStages(dropSetId)).last.restMs,
+        30000,
+      );
+    },
+  );
+
+  test('template group cardinalities are enforced atomically', () async {
+    await database.profileDao.insertProfile(_profile());
+    final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+    final templateId = newUuidV4();
+    await _insertTemplate(database, templateId, profileId);
+
+    var nextSortOrder = 0;
+    for (final entry in <(String, int)>[
+      ('single', 1),
+      ('superset', 2),
+      ('triset', 3),
+      ('giant_set', 4),
+    ]) {
+      final members = <String>[];
+      for (var i = 0; i < entry.$2; i++) {
+        final exerciseId = newUuidV4();
+        await _insertExercise(database, exerciseId);
+        final templateExerciseId = newUuidV4();
+        await database.programDao.addTemplateExercise(
+          _templateExercise(
+            id: templateExerciseId,
+            templateId: templateId,
+            exerciseId: exerciseId,
+            sortOrder: nextSortOrder++,
+          ),
+        );
+        members.add(templateExerciseId);
+      }
+      await database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(newUuidV4()),
+          templateId: templateId,
+          groupType: entry.$1,
+          sortOrder: entry.$2,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: members,
+      );
+    }
+
+    final ungroupedExerciseId = newUuidV4();
+    await _insertExercise(database, ungroupedExerciseId);
+    final ungroupedTemplateExerciseId = newUuidV4();
+    await database.programDao.addTemplateExercise(
+      _templateExercise(
+        id: ungroupedTemplateExerciseId,
+        templateId: templateId,
+        exerciseId: ungroupedExerciseId,
+        sortOrder: 10,
+      ),
+    );
+
+    final invalidMemberExerciseId = newUuidV4();
+    final invalidSourceExerciseId = newUuidV4();
+    await _insertExercise(database, invalidSourceExerciseId);
+    await database.programDao.addTemplateExercise(
+      _templateExercise(
+        id: invalidMemberExerciseId,
+        templateId: templateId,
+        exerciseId: invalidSourceExerciseId,
+        sortOrder: 11,
+      ),
+    );
+    final invalidGroupId = newUuidV4();
+    await expectLater(
+      database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(invalidGroupId),
+          templateId: templateId,
+          groupType: 'superset',
+          sortOrder: 11,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: [invalidMemberExerciseId],
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect(await database.programDao.getTemplateGroup(invalidGroupId), isNull);
+  });
+
+  test(
+    'template groups enforce owner, atomic membership, and soft-delete rules',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final templateId = newUuidV4();
+      final otherTemplateId = newUuidV4();
+      await _insertTemplate(database, templateId, profileId);
+      await _insertTemplate(database, otherTemplateId, profileId);
+      final memberIds = <String>[];
+      for (var i = 0; i < 2; i++) {
+        final exerciseId = newUuidV4();
+        await _insertExercise(database, exerciseId);
+        final templateExerciseId = newUuidV4();
+        await database.programDao.addTemplateExercise(
+          _templateExercise(
+            id: templateExerciseId,
+            templateId: templateId,
+            exerciseId: exerciseId,
+            sortOrder: i,
+          ),
+        );
+        memberIds.add(templateExerciseId);
+      }
+      final foreignExerciseId = newUuidV4();
+      final foreignLibraryExerciseId = newUuidV4();
+      await _insertExercise(database, foreignLibraryExerciseId);
+      await database.programDao.addTemplateExercise(
+        _templateExercise(
+          id: foreignExerciseId,
+          templateId: otherTemplateId,
+          exerciseId: foreignLibraryExerciseId,
+          sortOrder: 0,
+        ),
+      );
+
+      final groupId = newUuidV4();
+      await database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(groupId),
+          templateId: templateId,
+          groupType: 'superset',
+          sortOrder: 0,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: memberIds,
+      );
+      await expectLater(
+        database.programDao.replaceTemplateGroupMembers(
+          groupId: groupId,
+          memberExerciseIds: [memberIds.first, foreignExerciseId],
+          updatedAt: 2,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        (await database.programDao.getTemplateExercise(
+          memberIds.last,
+        ))!.groupId,
+        groupId,
+      );
+
+      await database.programDao.softDeleteTemplateGroup(groupId, 3);
+      for (final id in memberIds) {
+        final member = await database.programDao.getTemplateExercise(id);
+        expect(member!.groupId, isNull);
+      }
+      final deletedGroup = await database.programDao.getTemplateGroup(groupId);
+      expect(deletedGroup!.deletedAt, 3);
+      await database.programDao.restoreTemplateGroup(
+        groupId,
+        memberExerciseIds: memberIds,
+        updatedAt: 4,
+      );
+      for (final id in memberIds) {
+        expect(
+          (await database.programDao.getTemplateExercise(id))!.groupId,
+          groupId,
+        );
+      }
+    },
+  );
+
+  test(
+    'deleting a grouped exercise rolls back if it breaks group cardinality',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final templateId = newUuidV4();
+      await _insertTemplate(database, templateId, profileId);
+      final members = <String>[];
+      for (var i = 0; i < 2; i++) {
+        final libraryExerciseId = newUuidV4();
+        await _insertExercise(database, libraryExerciseId);
+        final templateExerciseId = newUuidV4();
+        await database.programDao.addTemplateExercise(
+          _templateExercise(
+            id: templateExerciseId,
+            templateId: templateId,
+            exerciseId: libraryExerciseId,
+            sortOrder: i,
+          ),
+        );
+        members.add(templateExerciseId);
+      }
+      final groupId = newUuidV4();
+      await database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(groupId),
+          templateId: templateId,
+          groupType: 'superset',
+          sortOrder: 0,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: members,
+      );
+
+      await expectLater(
+        database.programDao.softDeleteTemplateExercise(members.first, 2),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        (await database.programDao.getTemplateExercise(
+          members.first,
+        ))!.deletedAt,
+        isNull,
+      );
+      expect(
+        (await database.programDao.getTemplateGroups(templateId)).single.id,
+        groupId,
+      );
+    },
+  );
+
+  test(
+    'template groups require an active template and survive restoration',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final templateId = newUuidV4();
+      await _insertTemplate(database, templateId, profileId);
+      final libraryExerciseId = newUuidV4();
+      await _insertExercise(database, libraryExerciseId);
+      final templateExerciseId = newUuidV4();
+      await database.programDao.addTemplateExercise(
+        _templateExercise(
+          id: templateExerciseId,
+          templateId: templateId,
+          exerciseId: libraryExerciseId,
+          sortOrder: 0,
+        ),
+      );
+      final groupId = newUuidV4();
+      await database.programDao.createTemplateGroup(
+        TemplateGroupsCompanion.insert(
+          id: Value(groupId),
+          templateId: templateId,
+          groupType: 'single',
+          sortOrder: 0,
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+        memberExerciseIds: [templateExerciseId],
+      );
+
+      await database.programDao.softDeleteWorkoutTemplate(templateId, 2);
+      await expectLater(
+        database.programDao.getTemplateGroups(templateId),
+        throwsA(isA<StateError>()),
+      );
+      expect(await database.programDao.getTemplateGroup(groupId), isNotNull);
+
+      await database.programDao.restoreWorkoutTemplate(templateId, 3);
+      expect(
+        (await database.programDao.getTemplateGroups(templateId)).single.id,
+        groupId,
+      );
+    },
+  );
+
+  test(
+    'template exercise and set tombstones filter reads and can be restored',
+    () async {
+      await database.profileDao.insertProfile(_profile());
+      final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+      final templateId = newUuidV4();
+      await _insertTemplate(database, templateId, profileId);
+      final libraryExerciseId = newUuidV4();
+      await _insertExercise(database, libraryExerciseId);
+      final templateExerciseId = newUuidV4();
+      await database.programDao.addTemplateExercise(
+        _templateExercise(
+          id: templateExerciseId,
+          templateId: templateId,
+          exerciseId: libraryExerciseId,
+          sortOrder: 0,
+        ),
+      );
+      final setId = newUuidV4();
+      await database.programDao.addTemplateSet(
+        TemplateSetsCompanion.insert(
+          id: Value(setId),
+          templateExerciseId: templateExerciseId,
+          setNumber: 1,
+          setType: 'working',
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+      expect(
+        (await database.programDao.getActiveTemplateComposition(
+          templateId,
+        )).sets,
+        hasLength(1),
+      );
+
+      await database.programDao.softDeleteTemplateExercise(
+        templateExerciseId,
+        2,
+      );
+      expect(
+        (await database.programDao.getActiveTemplateComposition(
+          templateId,
+        )).exercises,
+        isEmpty,
+      );
+      await database.programDao.restoreTemplateExercise(templateExerciseId, 3);
+      await database.programDao.softDeleteTemplateSet(setId, 4);
+      expect(
+        await database.programDao.getTemplateSets(templateExerciseId),
+        isEmpty,
+      );
+      await database.programDao.restoreTemplateSet(setId, 5);
+      expect(
+        await database.programDao.getTemplateSets(templateExerciseId),
+        hasLength(1),
+      );
+
+      await expectLater(
+        database.programDao.addTemplateSet(
+          TemplateSetsCompanion.insert(
+            id: Value(newUuidV4()),
+            templateExerciseId: templateExerciseId,
+            setNumber: 1,
+            setType: 'working',
+            createdAt: 6,
+            updatedAt: 6,
+          ),
+        ),
+        throwsA(isA<Exception>()),
+      );
+      await database.programDao.softDeleteTemplateSet(setId, 7);
+      await database.programDao.addTemplateSet(
+        TemplateSetsCompanion.insert(
+          id: Value(newUuidV4()),
+          templateExerciseId: templateExerciseId,
+          setNumber: 1,
+          setType: 'working',
+          createdAt: 8,
+          updatedAt: 8,
+        ),
+      );
+      await expectLater(
+        database.programDao.restoreTemplateSet(setId, 9),
+        throwsA(isA<Exception>()),
+      );
+    },
+  );
+
+  test('drop stages require drop sets and preserve active order', () async {
+    await database.profileDao.insertProfile(_profile());
+    final profileId = (await database.profileDao.getCanonicalProfile())!.id;
+    final templateId = newUuidV4();
+    await _insertTemplate(database, templateId, profileId);
+    final libraryExerciseId = newUuidV4();
+    await _insertExercise(database, libraryExerciseId);
+    final templateExerciseId = newUuidV4();
+    await database.programDao.addTemplateExercise(
+      _templateExercise(
+        id: templateExerciseId,
+        templateId: templateId,
+        exerciseId: libraryExerciseId,
+        sortOrder: 0,
+      ),
+    );
+    final setId = newUuidV4();
+    await database.programDao.addTemplateSet(
+      TemplateSetsCompanion.insert(
+        id: Value(setId),
+        templateExerciseId: templateExerciseId,
+        setNumber: 1,
+        setType: 'drop',
+        createdAt: 1,
+        updatedAt: 1,
+      ),
+    );
+    final firstId = newUuidV4();
+    final secondId = newUuidV4();
+    await database.programDao.addDropStage(
+      DropStagesCompanion.insert(
+        id: Value(secondId),
+        templateSetId: setId,
+        stageNumber: 2,
+        createdAt: 1,
+        updatedAt: 1,
+      ),
+    );
+    await database.programDao.addDropStage(
+      DropStagesCompanion.insert(
+        id: Value(firstId),
+        templateSetId: setId,
+        stageNumber: 1,
+        createdAt: 1,
+        updatedAt: 1,
+      ),
+    );
+    expect(
+      (await database.programDao.getDropStages(setId)).map((stage) => stage.id),
+      [firstId, secondId],
+    );
+    final set = await database.programDao.getTemplateSet(setId);
+    await expectLater(
+      database.programDao.updateTemplateSet(
+        set!.copyWith(setType: 'working', updatedAt: 2),
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect((await database.programDao.getTemplateSet(setId))!.setType, 'drop');
+
+    await database.programDao.softDeleteDropStage(firstId, 3);
+    expect(await database.programDao.getDropStages(setId), hasLength(1));
+    await database.programDao.restoreDropStage(firstId, 4);
+    expect(await database.programDao.getDropStages(setId), hasLength(2));
+  });
+
+  test(
+    'schema v2 migration preserves existing data and creates composition',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('liftriq-v2-');
+      final file = File(
+        '${directory.path}${Platform.pathSeparator}liftriq.sqlite',
+      );
+      final v2Database = AppDatabase.withExecutor(NativeDatabase(file));
+      await v2Database.initialize();
+      await v2Database.profileDao.insertProfile(_profile());
+      final profileId = (await v2Database.profileDao.getCanonicalProfile())!.id;
+      final exerciseId = newUuidV4();
+      await _insertExercise(v2Database, exerciseId);
+      final programId = newUuidV4();
+      await _insertProgram(v2Database, programId, profileId);
+      final templateId = newUuidV4();
+      await _insertTemplate(
+        v2Database,
+        templateId,
+        profileId,
+        programId: programId,
+      );
+      final weekId = newUuidV4();
+      await _insertProgramWeek(v2Database, weekId, programId, 1);
+      final dayId = newUuidV4();
+      await _insertProgramDay(
+        v2Database,
+        dayId,
+        weekId,
+        templateId: templateId,
+      );
+      final scheduleId = newUuidV4();
+      await _insertSchedule(
+        v2Database,
+        scheduleId,
+        profileId,
+        programId,
+        '2026-12-25',
+        weekId: weekId,
+        programDayId: dayId,
+      );
+
+      for (final table in [
+        'drop_stages',
+        'template_sets',
+        'template_exercises',
+        'template_groups',
+      ]) {
+        await v2Database.customStatement('DROP TABLE $table');
+      }
+      await v2Database.customStatement('PRAGMA user_version = 2');
+      await v2Database.close();
+
+      final upgradedDatabase = AppDatabase.withExecutor(NativeDatabase(file));
+      await upgradedDatabase.initialize();
+      expect(
+        (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
+            .read<int>('user_version'),
+        3,
+      );
+      expect(
+        (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
+        profileId,
+      );
+      expect(
+        await upgradedDatabase.exerciseLibraryDao.getExercise(exerciseId),
+        isNotNull,
+      );
+      expect(
+        await upgradedDatabase.programDao.getProgram(programId),
+        isNotNull,
+      );
+      expect(
+        await upgradedDatabase.programDao.getWorkoutTemplate(templateId),
+        isNotNull,
+      );
+      expect(await upgradedDatabase.programDao.getProgramDay(dayId), isNotNull);
+      expect(
+        await upgradedDatabase.programDao.getTrainingSchedule(scheduleId),
+        isNotNull,
+      );
+      expect(
+        await upgradedDatabase.customSelect('PRAGMA foreign_key_check').get(),
+        isEmpty,
+      );
+      await upgradedDatabase.close();
+      await directory.delete(recursive: true);
+    },
+  );
+
   test('schema v1 migration preserves profile and exercise data', () async {
     final directory = await Directory.systemTemp.createTemp('liftriq-v1-');
     final file = File(
@@ -1231,6 +1896,10 @@ void main() {
     );
 
     for (final table in [
+      'drop_stages',
+      'template_sets',
+      'template_exercises',
+      'template_groups',
       'training_schedules',
       'program_days',
       'program_weeks',
@@ -1248,7 +1917,7 @@ void main() {
     expect(
       (await upgradedDatabase.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      2,
+      3,
     );
     expect(
       (await upgradedDatabase.profileDao.getCanonicalProfile())!.id,
@@ -1411,3 +2080,17 @@ Future<void> _insertSchedule(
     ),
   );
 }
+
+TemplateExercisesCompanion _templateExercise({
+  required String id,
+  required String templateId,
+  required String exerciseId,
+  required int sortOrder,
+}) => TemplateExercisesCompanion.insert(
+  id: Value(id),
+  templateId: templateId,
+  exerciseId: exerciseId,
+  sortOrder: sortOrder,
+  createdAt: 1,
+  updatedAt: 1,
+);

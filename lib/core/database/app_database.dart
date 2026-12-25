@@ -25,6 +25,10 @@ part 'app_database.g.dart';
     ProgramWeeks,
     ProgramDays,
     TrainingSchedules,
+    TemplateGroups,
+    TemplateExercises,
+    TemplateSets,
+    DropStages,
   ],
   daos: [ProfileDao, ExerciseLibraryDao, ProgramDao],
 )
@@ -36,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -45,18 +49,27 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
     },
     onUpgrade: (migrator, from, to) async {
-      if (from != 1 || to != 2) {
+      if (from < 1 || to > 3 || from >= to) {
         throw StateError(
           'No migration path is defined from schema $from to schema $to.',
         );
       }
-      await migrator.createTable(trainingPrograms);
-      await migrator.createTable(workoutTemplates);
-      await migrator.createTable(programGoals);
-      await migrator.createTable(programWeeks);
-      await migrator.createTable(programDays);
-      await migrator.createTable(trainingSchedules);
-      await _createProgramIndexes();
+      if (from == 1) {
+        await migrator.createTable(trainingPrograms);
+        await migrator.createTable(workoutTemplates);
+        await migrator.createTable(programGoals);
+        await migrator.createTable(programWeeks);
+        await migrator.createTable(programDays);
+        await migrator.createTable(trainingSchedules);
+        await _createProgramIndexes();
+      }
+      if (to >= 3) {
+        await migrator.createTable(templateGroups);
+        await migrator.createTable(templateExercises);
+        await migrator.createTable(templateSets);
+        await migrator.createTable(dropStages);
+        await _createTemplateIndexes();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -110,6 +123,7 @@ class AppDatabase extends _$AppDatabase {
       ON exercise_equipment(equipment_id, exercise_id)
     ''');
     await _createProgramIndexes();
+    await _createTemplateIndexes();
   }
 
   Future<void> _createProgramIndexes() async {
@@ -135,6 +149,29 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('''
       CREATE INDEX idx_training_schedules_profile_date_status
       ON training_schedules(profile_id, scheduled_date, status)
+    ''');
+  }
+
+  Future<void> _createTemplateIndexes() async {
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_template_group_order_active
+      ON template_groups(template_id, sort_order)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_template_exercise_order_active
+      ON template_exercises(template_id, sort_order)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_template_set_number_active
+      ON template_sets(template_exercise_id, set_number)
+      WHERE deleted_at IS NULL
+    ''');
+    await customStatement('''
+      CREATE UNIQUE INDEX uq_drop_stage_number_active
+      ON drop_stages(template_set_id, stage_number)
+      WHERE deleted_at IS NULL
     ''');
   }
 }
@@ -419,6 +456,96 @@ class TrainingSchedules extends Table {
       "status IN ('planned', 'completed', 'cancelled', 'skipped')",
     ),
   )();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TemplateGroups extends Table {
+  @override
+  String get tableName => 'template_groups';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get templateId =>
+      text().references(WorkoutTemplates, #id, onDelete: KeyAction.cascade)();
+  TextColumn get groupType => text().check(
+    const CustomExpression<bool>(
+      "group_type IN ('single', 'superset', 'triset', 'giant_set')",
+    ),
+  )();
+  IntColumn get sortOrder => integer()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TemplateExercises extends Table {
+  @override
+  String get tableName => 'template_exercises';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get templateId =>
+      text().references(WorkoutTemplates, #id, onDelete: KeyAction.cascade)();
+  TextColumn get groupId => text().nullable().references(
+    TemplateGroups,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  TextColumn get exerciseId =>
+      text().references(Exercises, #id, onDelete: KeyAction.restrict)();
+  IntColumn get sortOrder => integer()();
+  IntColumn get targetRestMs => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TemplateSets extends Table {
+  @override
+  String get tableName => 'template_sets';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get templateExerciseId =>
+      text().references(TemplateExercises, #id, onDelete: KeyAction.cascade)();
+  IntColumn get setNumber => integer()();
+  TextColumn get setType => text()();
+  IntColumn get targetReps => integer().nullable()();
+  RealColumn get targetWeightKg => real().nullable()();
+  RealColumn get targetRpe => real().nullable()();
+  IntColumn get targetRir => integer().nullable()();
+  IntColumn get targetDurationMs => integer().nullable()();
+  RealColumn get targetDistanceM => real().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class DropStages extends Table {
+  @override
+  String get tableName => 'drop_stages';
+
+  TextColumn get id => text().clientDefault(newUuidV4)();
+  TextColumn get templateSetId =>
+      text().references(TemplateSets, #id, onDelete: KeyAction.cascade)();
+  IntColumn get stageNumber => integer()();
+  IntColumn get targetReps => integer().nullable()();
+  RealColumn get targetWeightKg => real().nullable()();
+  IntColumn get targetDurationMs => integer().nullable()();
+  RealColumn get targetDistanceM => real().nullable()();
+  IntColumn get restMs => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();

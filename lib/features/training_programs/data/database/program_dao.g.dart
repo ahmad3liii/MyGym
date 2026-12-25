@@ -14,6 +14,12 @@ mixin _$ProgramDaoMixin on DatabaseAccessor<AppDatabase> {
   $ProgramDaysTable get programDays => attachedDatabase.programDays;
   $TrainingSchedulesTable get trainingSchedules =>
       attachedDatabase.trainingSchedules;
+  $TemplateGroupsTable get templateGroups => attachedDatabase.templateGroups;
+  $ExercisesTable get exercises => attachedDatabase.exercises;
+  $TemplateExercisesTable get templateExercises =>
+      attachedDatabase.templateExercises;
+  $TemplateSetsTable get templateSets => attachedDatabase.templateSets;
+  $DropStagesTable get dropStages => attachedDatabase.dropStages;
   ProgramDaoManager get managers => ProgramDaoManager(this);
 }
 
@@ -43,4 +49,20 @@ class ProgramDaoManager {
         _db.attachedDatabase,
         _db.trainingSchedules,
       );
+  $$TemplateGroupsTableTableManager get templateGroups =>
+      $$TemplateGroupsTableTableManager(
+        _db.attachedDatabase,
+        _db.templateGroups,
+      );
+  $$ExercisesTableTableManager get exercises =>
+      $$ExercisesTableTableManager(_db.attachedDatabase, _db.exercises);
+  $$TemplateExercisesTableTableManager get templateExercises =>
+      $$TemplateExercisesTableTableManager(
+        _db.attachedDatabase,
+        _db.templateExercises,
+      );
+  $$TemplateSetsTableTableManager get templateSets =>
+      $$TemplateSetsTableTableManager(_db.attachedDatabase, _db.templateSets);
+  $$DropStagesTableTableManager get dropStages =>
+      $$DropStagesTableTableManager(_db.attachedDatabase, _db.dropStages);
 }

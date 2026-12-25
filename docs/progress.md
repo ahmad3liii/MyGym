@@ -58,10 +58,26 @@
 ### Known limitations
 
 - The database foundation and DAOs are ready, but feature repositories and UI integration remain out of scope for Phase 2A.
-- No upgrade path beyond schema v2 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
+- No upgrade path beyond schema v2 was defined at the end of Phase 2B; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
 - Android debug compilation was verified. iOS compilation was not run because this work environment is Windows-based.
-- Template groups and contents, workout sessions, cardio, timers, nutrition, media storage, and backup/restore remain unimplemented.
+- Template groups and contents, workout sessions, cardio, timers, nutrition, media storage, and backup/restore remained unimplemented at the end of Phase 2B.
+
+## Phase 2C-1 — Template composition: Complete
+
+- Added `template_groups`, `template_exercises`, `template_sets`, and `drop_stages`, with the approved foreign keys, soft-delete indexes, and deletion behavior.
+- Extended `ProgramDao` with transactional composition management, ownership and active-reference validation, group-cardinality enforcement, and ordered active-composition reads.
+- Migrated schema v2 to v3 without recreating prior tables; corrected index creation order so both v1-to-v3 and v2-to-v3 upgrades succeed.
+- `dart run build_runner build`, `dart format`, and `flutter analyze`: passed; analyzer reported no issues.
+- Focused database tests: passed (24). Full `flutter test`: passed (29 tests).
+- `flutter build apk --debug`: passed.
+
+### Known limitations
+
+- Feature repositories and UI integration remain out of scope.
+- No upgrade path beyond schema v3 is defined; unsupported future upgrades fail explicitly rather than attempting an undefined migration.
+- Workout sessions, cardio, timers, nutrition, media storage, and backup/restore remain unimplemented.
+- Android debug compilation was verified. iOS compilation was not run because this work environment is Windows-based.
 
 ## Next step
 
-Wait for owner review before starting Phase 2C.
+Wait for owner review before starting Phase 2C-2.
